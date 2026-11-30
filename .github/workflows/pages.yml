@@ -9,6 +9,7 @@ on:
       - '.github/workflows/pages.yml'
       - 'trials/kazan-geometry/**'
       - 'geometry-release/**'
+      - 'techanalizator/index.html'
   workflow_dispatch:
 
 permissions:
@@ -110,6 +111,13 @@ jobs:
           mkdir -p _site/karta-gvr/kazan-trial
           cp trials/kazan-geometry/index.html _site/karta-gvr/kazan-trial/index.html
           cp trials/kazan-geometry/manifest.json _site/karta-gvr/kazan-trial/manifest.json
+      - name: Add Techanalizator sketch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e _site/techanalizator
+          test -s techanalizator/index.html
+          install -D -m 0644 techanalizator/index.html _site/techanalizator/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -139,3 +147,4 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
+

@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b2036">
+<meta name="robots" content="noindex,nofollow">
+<title>Теханализатор — Адагамов</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#0b2036;background:#f5f7f9;font-synthesis:none;--accent:#145f9d;--muted:#52667a;--rule:#cfd8df;--panel:#fff;--blue-wash:#eaf3fa;--ink:#0b2036}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh}
+a{color:var(--accent);text-underline-offset:.17em}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #287fbb;outline-offset:3px}
+[hidden]{display:none!important}
+.shell{width:min(1180px,calc(100% - 48px));margin-inline:auto}
+header{min-height:83px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:27px;font-weight:800;letter-spacing:-.055em;text-decoration:none;color:var(--ink)}
+.brand span{color:#1d74b7}
+.site-link{color:var(--muted);font-size:.9rem;text-decoration:none}
+.site-link:hover{text-decoration:underline}
+main{padding:48px 0 44px}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:37px}
+.eyebrow{font-size:.875rem;font-weight:700;color:var(--accent);margin:0 0 12px}
+h1{font-size:clamp(2.45rem,6vw,4.75rem);letter-spacing:-.072em;line-height:1;margin:0 0 12px}
+.intro p:last-child{font-size:1rem;color:var(--muted);line-height:1.55;margin:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 15px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);font-size:.875rem;font-weight:700;border-radius:4px;white-space:normal;text-align:center}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#0b4b80}
+.btn.quiet{background:transparent}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(276px,324px);align-items:start;gap:28px}
+.form-panel{border:1px solid var(--rule);background:var(--panel);min-width:0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--rule);background:#f8fafc}
+.step{border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;min-height:57px;padding:6px 6px 4px;font-weight:700;font-size:.88rem}
+.step:hover{background:#eef5fa}
+.step[aria-current=step]{background:#fff;color:var(--accent);border-bottom-color:var(--accent)}
+.step-number{display:grid;place-items:center;width:23px;height:23px;border:1px solid var(--rule);border-radius:50%;font-size:.75rem;flex:none}
+.step[aria-current=step] .step-number{color:#fff;border-color:var(--accent);background:var(--accent)}
+.stage{padding:26px 28px 0}
+h2,h3,p,dl{margin-top:0}
+h2{font-size:1.48rem;letter-spacing:-.033em;margin-bottom:7px}
+h3{font-size:1.03rem;line-height:1.3;margin-bottom:10px}
+.lead,.hint{color:var(--muted);line-height:1.48;font-size:.9rem}
+.lead{margin-bottom:22px}
+.hint{font-size:.82rem;margin:5px 0 0}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.full{grid-column:1/-1}
+label{font-weight:700;font-size:.87rem;line-height:1.3}
+input,select,textarea{width:100%;min-width:0;min-height:42px;border:1px solid #b9c8d3;border-radius:4px;background:#fff;color:var(--ink);padding:9px 10px;line-height:1.35}
+select{appearance:none;padding-right:29px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2352667a' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:16px}
+textarea{min-height:75px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#627585;opacity:1}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#ac3127}
+.record{margin:24px 0 0;padding-top:19px;border-top:1px solid var(--rule)}
+.record-head{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:11px}
+.record-head h3{margin:0}
+.inline-link{font-size:.86rem}
+.actions{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--rule);padding:17px 0;margin-top:26px}
+.actions .primary{margin-left:auto}
+.check{border-top:1px solid var(--rule);padding:15px 0}
+.check:last-of-type{border-bottom:1px solid var(--rule)}
+.check-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.check-heading h3{margin:0 0 10px}
+.check-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.check-grid .wide{grid-column:1/-1}
+.check-grid textarea{min-height:66px}
+.error{color:#a02119;font-size:.88rem;margin:14px 0 0;line-height:1.4}
+.output-status{margin:0 0 18px;padding:14px 16px;background:var(--blue-wash);border-left:3px solid var(--accent);line-height:1.45}
+.output-status strong{display:block;margin-bottom:5px}
+.out-actions{display:flex;flex-wrap:wrap;gap:8px}
+.report{margin:20px 0 0;padding:20px;border:1px solid var(--rule);background:#fbfcfd;line-height:1.5;overflow-wrap:anywhere}
+.report h3{margin:14px 0 4px;font-size:1rem}
+.report h3:first-child{margin-top:0}
+.report p{font-size:.92rem;margin:0 0 6px;white-space:pre-line}
+.side{min-width:0;position:sticky;top:19px;background:#eaf0f4;border:1px solid #c6d4df}
+.summary{padding:21px 22px 19px}
+.summary h2{font-size:1.2rem;margin:0 0 15px}
+.summary dl{margin:0;display:grid;gap:12px}
+.summary dd{margin:3px 0 0;line-height:1.36;overflow-wrap:anywhere;font-weight:700}
+.summary dt{font-size:.81rem;color:var(--muted)}
+.summary #summary-code{font-size:.9rem;font-variant-numeric:tabular-nums}
+.count{display:flex;justify-content:space-between;gap:10px;font-size:.87rem;font-weight:700;margin:17px 0 7px}
+progress{display:block;width:100%;height:6px;border:0;background:#cfdbe5;border-radius:3px}
+progress::-webkit-progress-bar{background:#cfdbe5;border-radius:3px}
+progress::-webkit-progress-value{background:var(--accent);border-radius:3px}
+progress::-moz-progress-bar{background:var(--accent)}
+.next{background:#f7fafc;border-top:1px solid #c6d4df;padding:18px 22px}
+.next h3{margin:0 0 7px}
+.next p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.48}
+.aside-note{margin:0;border-top:1px solid #c6d4df;padding:14px 22px;color:var(--muted);font-size:.81rem;line-height:1.45}
+footer{border-top:1px solid var(--rule);color:var(--muted);padding:16px 0 24px;font-size:.84rem}
+footer p{margin:0}
+@media(max-width:950px){.workspace{grid-template-columns:minmax(0,1fr) 260px;gap:18px}.stage{padding-inline:20px}.intro{align-items:flex-start}.tools{justify-content:flex-end}}
+@media(max-width:730px){.shell{width:calc(100% - 32px)}header{min-height:62px}main{padding:33px 0}.intro{display:block;margin-bottom:22px}.tools{margin-top:15px;justify-content:flex-start}.workspace{grid-template-columns:1fr}.side{position:static}.stage{padding:21px 15px 0}}
+@media(max-width:470px){.field-grid,.check-grid{grid-template-columns:1fr;gap:14px}.step{font-size:.76rem;gap:4px}.step-number{width:19px;height:19px;font-size:.7rem}.actions{gap:6px}.btn{font-size:.8rem;padding-inline:10px}.check-heading h3{max-width:65%}.brand{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="shell">
+  <a class="brand" href="https://adagamov.ru/" aria-label="Алмаз Адагамов, главная">Адагамов<span>.</span></a>
+  <a class="site-link" href="https://adagamov.ru/karta-gvr/">Карта ГВР</a>
+</header>
+<main class="shell">
+  <div class="intro">
+    <div>
+      <p class="eyebrow">Эскиз рабочего инструмента</p>
+      <h1>Теханализатор</h1>
+      <p>Заполните карточку объекта, внесите результаты проверок и соберите ТА в Word.</p>
+    </div>
+    <div class="tools">
+      <button type="button" class="btn quiet" id="load-example">Загрузить пример</button>
+      <button type="button" class="btn quiet" id="clear-form">Очистить форму</button>
+    </div>
+  </div>
+  <div class="workspace">
+    <form class="form-panel" id="case-form" novalidate>
+      <nav class="steps" aria-label="Этапы теханализа">
+        <button type="button" class="step" data-step="0" aria-current="step"><span class="step-number" aria-hidden="true">1</span>Объект</button>
+        <button type="button" class="step" data-step="1"><span class="step-number" aria-hidden="true">2</span>Проверки</button>
+        <button type="button" class="step" data-step="2"><span class="step-number" aria-hidden="true">3</span>Вывод и Word</button>
+      </nav>
+      <section class="stage" data-panel="0" aria-labelledby="heading-object">
+        <h2 id="heading-object" tabindex="-1">Исходные данные</h2>
+        <p class="lead">Возьмите место, задачу клиента и контур из ТЗ МОПа.</p>
+        <div class="field-grid">
+          <label class="field">Водный объект<input id="water" required maxlength="180" placeholder="Река, озеро или водохранилище"></label>
+          <label class="field">Регион<input id="region" required maxlength="180" placeholder="Субъект РФ"></label>
+          <label class="field">Место работы<input id="place" maxlength="300" placeholder="Муниципалитет, адрес или ориентир"></label>
+          <label class="field">Цель использования<select id="purpose" required>
+            <option value="">Выберите цель</option>
+            <option>Рыбоводство</option><option>Использование акватории</option>
+            <option>Работы или сооружения на водном объекте</option><option>Другая цель</option>
+          </select></label>
+          <label class="field full">Что планирует клиент<textarea id="activity" maxlength="1000" placeholder="Опишите работы, сооружение или способ использования"></textarea></label>
+        </div>
+        <div class="record">
+          <div class="record-head"><h3>Контур из ТЗ</h3></div>
+          <div class="field-grid">
+            <label class="field">Система координат<input id="crs" maxlength="120" placeholder="МСК, зона"></label>
+            <label class="field">Источник контура<input id="contour-source" maxlength="500" placeholder="Имя файла или ссылка на ТЗ"></label>
+            <label class="field full">Координаты или описание<textarea id="contour" maxlength="8000" placeholder="Вставьте координаты точек из ТЗ"></textarea></label>
+          </div>
+        </div>
+        <div class="record">
+          <div class="record-head"><h3>Запись ГВР</h3><a class="inline-link" href="https://verum.icu/scripts/interface_gvr_search.php" target="_blank" rel="noopener noreferrer">Поиск по ГВР</a></div>
+          <div class="field-grid">
+            <label class="field">Код ГВР<input id="code" inputmode="numeric" maxlength="23" placeholder="23 цифры"></label>
+            <label class="field">ВХУ<input id="basin" maxlength="200" placeholder="Номер и наименование"></label>
+          </div>
+        </div>
+        <p id="object-error" class="error" role="alert" hidden></p>
+        <div class="actions"><button type="button" class="btn primary" id="go-checks">К проверкам</button></div>
+      </section>
+      <section class="stage" data-panel="1" aria-labelledby="heading-checks" hidden>
+        <h2 id="heading-checks" tabindex="-1">Что проверили</h2>
+        <p class="lead">Запишите результат, источник и дату. Для береговой линии предусмотрена отдельная строка.</p>
+        <div id="checks"></div>
+        <p id="check-error" class="error" role="alert" hidden></p>
+        <div class="actions"><button type="button" class="btn" data-goto="0">К объекту</button><button type="button" class="btn primary" id="assemble">Собрать ТА</button></div>
+      </section>
+      <section class="stage" data-panel="2" aria-labelledby="heading-output" hidden>
+        <h2 id="heading-output" tabindex="-1">Вывод и Word</h2>
+        <p class="lead">Сверьте первое действие и скачайте нужную версию.</p>
+        <div class="output-status"><strong id="route-status"></strong><span id="route-action"></span></div>
+        <div class="field-grid">
+          <label class="field full">Уточнение специалиста<textarea id="review-note" maxlength="2000" placeholder="Условия, адресат запроса или комментарий к маршруту"></textarea></label>
+        </div>
+        <div id="report" class="report" aria-label="Предпросмотр теханализа"></div>
+        <p id="export-message" class="hint" role="status"></p>
+        <div class="actions">
+          <button type="button" class="btn" data-goto="1">К проверкам</button>
+          <div class="out-actions">
+            <button type="button" class="btn" id="download-client">Word для клиента</button>
+            <button type="button" class="btn primary" id="download-working">Рабочий Word</button>
+          </div>
+        </div>
+      </section>
+    </form>
+    <aside class="side" aria-labelledby="summary-title">
+      <div class="summary">
+        <h2 id="summary-title">Сводка дела</h2>
+        <dl>
+          <div><dt>Объект</dt><dd id="summary-water">—</dd></div>
+          <div><dt>Регион</dt><dd id="summary-region">—</dd></div>
+          <div><dt>Код ГВР</dt><dd id="summary-code">—</dd></div>
+        </dl>
+        <div class="count"><span>Оформлено проверок</span><span id="check-count"></span></div>
+        <progress id="progress" aria-label="Оформлено проверок" value="0" max="1"></progress>
+      </div>
+      <div class="next"><h3>Первое действие</h3><p id="next-action"></p></div>
+      <p class="aside-note">Эскиз использует введённые результаты и данные примера. Данные формы остаются в этой вкладке.</p>
+    </aside>
+  </div>
+</main>
+<footer class="shell"><p>Алмаз Адагамов · рабочие инструменты для водопользования</p></footer>
+<script>
+(function () {
+  "use strict";
+
+  const encoder = new TextEncoder();
+  const mimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const wordNamespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const packageRelationships = "http://schemas.openxmlformats.org/package/2006/relationships";
+  const documentRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+
+  const crcTable = Uint32Array.from({ length: 256 }, (_, index) => {
+    let crc = index;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    return crc >>> 0;
+  });
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) {
+      crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 0xff];
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function header(size, signature) {
+    const view = new DataView(new ArrayBuffer(size));
+    view.setUint32(0, signature, true);
+    return view;
+  }
+
+  function zipDocument(files) {
+    const archive = [];
+    const directory = [];
+    let offset = 0;
+    let directorySize = 0;
+
+    for (const [path, xml] of files) {
+      const name = encoder.encode(path);
+      const bytes = encoder.encode(xml);
+      const checksum = crc32(bytes);
+
+      const local = header(30, 0x04034b50);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, 0x0800, true);
+      local.setUint16(12, 33, true);
+      local.setUint32(14, checksum, true);
+      local.setUint32(18, bytes.length, true);
+      local.setUint32(22, bytes.length, true);
+      local.setUint16(26, name.length, true);
+      archive.push(local.buffer, name, bytes);
+
+      const central = header(46, 0x02014b50);
+      central.setUint16(4, 20, true);
+      central.setUint16(6, 20, true);
+      central.setUint16(8, 0x0800, true);
+      central.setUint16(14, 33, true);
+      central.setUint32(16, checksum, true);
+      central.setUint32(20, bytes.length, true);
+      central.setUint32(24, bytes.length, true);
+      central.setUint16(28, name.length, true);
+      central.setUint32(42, offset, true);
+      directory.push(central.buffer, name);
+
+      offset += local.byteLength + name.length + bytes.length;
+      directorySize += central.byteLength + name.length;
+    }
+
+    const end = header(22, 0x06054b50);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, directorySize, true);
+    end.setUint32(16, offset, true);
+    return new Blob([...archive, ...directory, end.buffer], { type: mimeType });
+  }
+
+  function xmlText(value) {
+    return String(value)
+      .replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&apos;");
+  }
+
+  function paragraph(value, style) {
+    const lines = String(value ?? "").split(/\r\n?|\n/);
+    const runs = lines.map((line) => `<w:t xml:space="preserve">${xmlText(line)}</w:t>`).join("<w:br/>");
+    const properties = style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : "";
+    return `<w:p>${properties}<w:r>${runs}</w:r></w:p>`;
+  }
+
+  function contentTypesXml() {
+    return `${declaration}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`;
+  }
+
+  function relationshipXml(kind, target) {
+    return `${declaration}<Relationships xmlns="${packageRelationships}">
+  <Relationship Id="rId1" Type="${documentRelationships}/${kind}" Target="${target}"/>
+</Relationships>`;
+  }
+
+  function stylesXml() {
+    return `${declaration}<w:styles xmlns:w="${wordNamespace}">
+  <w:docDefaults>
+    <w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>
+      <w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="ru-RU"/>
+    </w:rPr></w:rPrDefault>
+    <w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
+  <w:style w:type="paragraph" w:styleId="Title">
+    <w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>
+    <w:pPr><w:keepNext/><w:keepLines/><w:spacing w:after="180"/></w:pPr>
+    <w:rPr><w:b/><w:sz w:val="44"/></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Subtitle">
+    <w:name w:val="Subtitle"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>
+    <w:pPr><w:keepNext/><w:keepLines/><w:spacing w:after="240"/></w:pPr>
+    <w:rPr><w:color w:val="475569"/><w:sz w:val="24"/></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading1">
+    <w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>
+    <w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="220" w:after="100"/><w:outlineLvl w:val="0"/></w:pPr>
+    <w:rPr><w:b/><w:sz w:val="28"/></w:rPr>
+  </w:style>
+</w:styles>`;
+  }
+
+  function buildAnalysisDocx({ title, subtitle, sections = [] }) {
+    const content = [paragraph(title, "Title")];
+    if (subtitle) {
+      content.push(paragraph(subtitle, "Subtitle"));
+    }
+    for (const section of sections) {
+      if (section.title) {
+        content.push(paragraph(section.title, "Heading1"));
+      }
+      for (const value of section.paragraphs ?? []) {
+        content.push(paragraph(value));
+      }
+    }
+
+    const document = `${declaration}<w:document xmlns:w="${wordNamespace}"><w:body>
+  ${content.join("\n  ")}
+  <w:sectPr><w:pgSz w:w="11906" w:h="16838"/>
+    <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/>
+  </w:sectPr>
+</w:body></w:document>`;
+
+    return zipDocument([
+      ["[Content_Types].xml", contentTypesXml()],
+      ["_rels/.rels", relationshipXml("officeDocument", "word/document.xml")],
+      ["word/document.xml", document],
+      ["word/_rels/document.xml.rels", relationshipXml("styles", "styles.xml")],
+      ["word/styles.xml", stylesXml()],
+    ]);
+  }
+
+  window.buildAnalysisDocx = buildAnalysisDocx;
+})();
+
+</script>
+<script>
+"use strict";
+
+const checks = [
+  {id:"gvr", name:"Запись ГВР", results:["Запись подтверждена","Запись не найдена"], url:"https://verum.icu/scripts/interface_gvr_search.php", link:"Поиск ГВР"},
+  {id:"rights", name:"Действующее водопользование", results:["Пересечение выявлено","В проверенном источнике не выявлено"]},
+  {id:"zones", name:"ЗОУИТ и ООПТ", results:["Ограничения выявлены","В проверенных слоях не выявлены"], url:"https://nspd.gov.ru/", link:"НСПД"},
+  {id:"shore", name:"Береговая линия", results:["Пересечение подтверждено","Координаты сверены, пересечения нет"], url:"https://nspd.gov.ru/", link:"Карта НСПД"},
+  {id:"rvu", name:"Сформированные РВУ", results:["Пересечение подтверждено","В проверенном источнике не выявлено"], purpose:"Рыбоводство"}
+];
+
+const inputs = ["water","region","place","purpose","activity","crs","contour-source","contour","code","basin","review-note"];
+const example = {
+  water:"Река Уста",
+  region:"Нижегородская область",
+  place:"Участок на реке Усте, учебный пример",
+  purpose:"Рыбоводство",
+  activity:"Рассматриваются садки и выпуск рыбы с последующим изъятием. Каждый вариант требует отдельной оценки.",
+  "contour-source":"Демонстрационное ТЗ МОПа",
+  contour:"Испрашиваемая акватория. Контур в этом примере обозначен текстом.",
+  code:"08010400212110000043045",
+  basin:"08.01.04.002 — Ветлуга от г. Ветлуга до устья",
+  "gvr-status":"found",
+  "gvr-date":"2026-11-30",
+  "gvr-source":"https://verum.icu/index.php?claster=gvr&q=08010400212110000043045",
+  "gvr-note":"Запись ГВР за октябрь 2026 года.",
+  "shore-note":"Координаты береговой линии для сверки не получены."
+};
+const $ = id => document.getElementById(id);
+const val = id => $(id).value.trim();
+const activeChecks = () => checks.filter(check => !check.purpose || check.purpose === val("purpose"));
+const resolved = status => status === "found" || status === "clear";
+
+for (const check of checks) {
+  const block = document.createElement("section");
+  block.id = check.id + "-check";
+  block.className = "check";
+  block.setAttribute("aria-labelledby", check.id + "-title");
+  const link = check.url
+    ? '<a class="inline-link" href="' + check.url + '" target="_blank" rel="noopener noreferrer">' + check.link + '</a>' : "";
+  block.innerHTML = '<div class="check-heading"><h3 id="' + check.id + '-title">' + check.name + '</h3>' + link + '</div>' +
+    '<div class="check-grid"><label class="field">Результат<select id="' + check.id + '-status">' +
+    '<option value="pending">Требует проверки</option><option value="found">' + check.results[0] + '</option>' +
+    '<option value="clear">' + check.results[1] + '</option></select></label>' +
+    '<label class="field">Дата проверки<input type="date" id="' + check.id + '-date"></label>' +
+    '<label class="field wide">Источник<input id="' + check.id + '-source" maxlength="500" placeholder="Ссылка или реквизиты документа"></label>' +
+    '<label class="field wide">Что установили<textarea id="' + check.id + '-note" maxlength="1200" placeholder="Граница, ограничение или что ещё уточнить"></textarea></label></div>';
+  $("checks").append(block);
+}
+
+function route() {
+  if (!val("water") || !val("region") || !val("purpose")) {
+    return ["Заполнить исходные данные","Укажите водный объект, регион и цель использования."];
+  }
+  if (!val("contour")) {
+    return ["Сначала уточнение","Возьмите испрашиваемый контур из ТЗ МОПа и укажите систему координат."];
+  }
+  if (!isDocumented("gvr") || val("gvr-status") === "clear") {
+    return ["Сначала уточнение","Сверьте водный объект и код ГВР. Сохраните источник записи и дату проверки."];
+  }
+  if (!isDocumented("shore")) {
+    const action = val("region").toLowerCase().includes("московск")
+      ? "Сверьте контур со слоем береговых линий НСПД. Если линии на карте нет, найдите распоряжение Минэкологии Московской области и координатное приложение. Если координат нет, запросите сведения ГВР о береговой линии."
+      : "Сверьте контур со слоем береговых линий НСПД. Если координат нет, уточните их по акту или запросите сведения ГВР о береговой линии.";
+    return ["Сначала уточнение",action];
+  }
+  if (val("shore-status") === "found") {
+    return ["Есть пересечение","Уточните, какая часть контура пересекает береговую линию, и как это влияет на схему работ."];
+  }
+  const todo = activeChecks().find(check => !isDocumented(check.id));
+  if (todo) return ["Сначала уточнение","Завершите проверку «" + todo.name + "» по контуру из ТЗ."];
+  const relevant = activeChecks().find(check => check.id !== "gvr" && val(check.id + "-status") === "found");
+  if (relevant) return ["Маршрут с условием","Оцените, как результат проверки «" + relevant.name + "» влияет на возможность и порядок оформления."];
+  return ["На проверку специалисту","Сверьте маршрут оформления и определите первое обращение по цели использования."];
+}
+
+function isDocumented(id) {
+  return resolved(val(id + "-status")) && !!val(id + "-date") && !!val(id + "-source");
+}
+
+const filledChecks = () => activeChecks().filter(check => isDocumented(check.id));
+
+function refresh() {
+  for (const id of ["water","region","code"]) $("summary-" + id).textContent = val(id) || "—";
+  const represented = activeChecks();
+  for (const check of checks) $(check.id + "-check").hidden = !represented.includes(check);
+  const complete = filledChecks().length;
+  $("check-count").textContent = complete + " из " + represented.length;
+  $("progress").max = represented.length;
+  $("progress").value = complete;
+  const [status, next] = route();
+  $("next-action").textContent = next;
+  $("route-status").textContent = status;
+  $("route-action").textContent = next;
+}
+
+function fill(values) {
+  $("case-form").reset();
+  for (const id of inputs) $(id).value = values[id] || "";
+  for (const check of checks) {
+    for (const field of ["status","date","source","note"]) {
+      const id = check.id + "-" + field;
+      if (Object.hasOwn(values,id)) $(id).value = values[id];
+    }
+  }
+  $("object-error").hidden = true;
+  $("check-error").hidden = true;
+  $("export-message").textContent = "";
+  for (const input of $("case-form").querySelectorAll("[aria-invalid]")) input.removeAttribute("aria-invalid");
+  refresh();
+}
+
+let currentStep = 0;
+
+function show(step, focus = true) {
+  currentStep = step;
+  for (const panel of document.querySelectorAll("[data-panel]")) panel.hidden = Number(panel.dataset.panel) !== step;
+  for (const tab of document.querySelectorAll("[data-step]")) {
+    if (Number(tab.dataset.step) === step) tab.setAttribute("aria-current","step");
+    else tab.removeAttribute("aria-current");
+  }
+  if (step === 2) renderReport();
+  if (focus) document.querySelector('[data-panel="' + step + '"] h2').focus();
+}
+
+function fail(panel, id, message) {
+  show(panel,false);
+  const error = $(panel === 0 ? "object-error" : "check-error");
+  error.textContent = message;
+  error.hidden = false;
+  $(id).setAttribute("aria-invalid","true");
+  $(id).focus();
+  return false;
+}
+
+function validateObject() {
+  $("object-error").hidden = true;
+  if (!val("water")) return fail(0,"water","Укажите водный объект.");
+  if (!val("region")) return fail(0,"region","Укажите регион.");
+  if (!val("purpose")) return fail(0,"purpose","Выберите цель использования.");
+  if (val("code") && !/^\d{23}$/.test(val("code"))) return fail(0,"code","Укажите код ГВР из 23 цифр.");
+  if (val("gvr-status") === "found" && !val("code")) return fail(0,"code","Укажите код подтверждённой записи ГВР.");
+  return true;
+}
+
+function validateChecks() {
+  $("check-error").hidden = true;
+  for (const check of activeChecks()) {
+    if (!resolved(val(check.id + "-status"))) continue;
+    if (!val(check.id + "-date")) return fail(1,check.id + "-date",check.name + ". Укажите дату проверки.");
+    if (!val(check.id + "-source")) return fail(1,check.id + "-source",check.name + ". Укажите источник или оставьте статус «Требует проверки».");
+  }
+  return true;
+}
+
+function go(step) {
+  if (step > currentStep && (!validateObject() || (step === 2 && !validateChecks()))) return;
+  show(step);
+}
+
+const labeled = (label,value) => value ? label + ". " + value : "";
+const section = (title,paragraphs) => ({title,paragraphs:paragraphs.filter(Boolean)});
+
+function reportData(working) {
+  const [status,next] = route();
+  const open = activeChecks().filter(check => !isDocumented(check.id)).map(check => check.name);
+  const heading = working ? "Рабочий теханализ" : "Технический анализ";
+  const sections = [
+    section("Объект и задача", [val("place"), labeled("Цель",val("purpose")), val("activity"),
+      labeled("Код ГВР",val("code")), labeled("ВХУ",val("basin"))]),
+    section("Первое действие", [status + ".",next,val("review-note")])
+  ];
+  if (working) {
+    sections.splice(1,0,section("Контур", [
+      val("contour") || "Сведения о контуре предстоит получить.",
+      labeled("Источник",val("contour-source")),labeled("Система координат",val("crs"))
+    ]));
+    for (const check of activeChecks()) {
+      const statusText = $(check.id + "-status").selectedOptions[0].textContent;
+      const checkedOn = val(check.id + "-date").split("-").reverse().join(".");
+      sections.push(section(check.name,[
+        statusText + ".",val(check.id + "-note"),labeled("Дата проверки",checkedOn),labeled("Источник",val(check.id + "-source"))
+      ]));
+    }
+  } else if (open.length) {
+    sections.push(section("Что ещё уточняем", [open.join(", ") + "."]));
+  }
+  return {title:heading + " — " + val("water"),subtitle:"Черновик из эскиза · " + val("region"),sections};
+}
+
+function renderReport() {
+  const root = $("report");
+  root.replaceChildren();
+  for (const group of reportData(false).sections) {
+    const title = document.createElement("h3");
+    title.textContent = group.title;
+    root.append(title);
+    for (const value of group.paragraphs) {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = value;
+      root.append(paragraph);
+    }
+  }
+}
+
+function download(working) {
+  if (!validateObject() || !validateChecks()) return;
+  const blob = window.buildAnalysisDocx(reportData(working));
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = (working ? "ТА_рабочий_" : "ТА_клиентский_") +
+    val("water").replace(/[^\p{L}\p{N}-]+/gu,"_").slice(0,60) + ".docx";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+  $("export-message").textContent = "Файл Word сформирован.";
+}
+
+for (const tab of document.querySelectorAll("[data-step],[data-goto]")) {
+  tab.addEventListener("click",() => go(Number(tab.dataset.step ?? tab.dataset.goto)));
+}
+$("go-checks").addEventListener("click",() => go(1));
+$("assemble").addEventListener("click",() => go(2));
+$("download-client").addEventListener("click",() => download(false));
+$("download-working").addEventListener("click",() => download(true));
+$("load-example").addEventListener("click",() => {fill(example);show(0);});
+$("clear-form").addEventListener("click",() => {fill({});show(0);});
+$("case-form").addEventListener("submit",event => event.preventDefault());
+$("case-form").addEventListener("input",event => {
+  event.target.removeAttribute("aria-invalid");
+  refresh();
+  if (currentStep === 2) {
+    $("export-message").textContent = "";
+    renderReport();
+  }
+});
+fill(example);
+</script>
+</body>
+</html>
