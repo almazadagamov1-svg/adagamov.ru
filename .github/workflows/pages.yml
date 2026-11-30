@@ -9,7 +9,7 @@ on:
       - '.github/workflows/pages.yml'
       - 'trials/kazan-geometry/**'
       - 'geometry-release/**'
-      - 'techanalizator/index.html'
+      - 'techanalizator/**'
   workflow_dispatch:
 
 permissions:
@@ -118,6 +118,11 @@ jobs:
           test ! -e _site/techanalizator
           test -s techanalizator/index.html
           install -D -m 0644 techanalizator/index.html _site/techanalizator/index.html
+          install -m 0644 techanalizator/nspd_parser.js techanalizator/nspd_pdf.js _site/techanalizator/
+          printf '%s  %s\n' '3ca6185dfb82107f90660c48332f51be0d3d5d08ac5ddc7ed1493a6c7c6376b4' 'techanalizator/nspd_pdfjs-6.5.438.tar.gz' | sha256sum -c -
+          tar -xzf techanalizator/nspd_pdfjs-6.5.438.tar.gz -C _site/techanalizator --no-same-owner --no-same-permissions \
+            pdf_vendor/LICENSE pdf_vendor/pdf.min.mjs pdf_vendor/pdf.worker.min.mjs
+          test -s _site/techanalizator/pdf_vendor/pdf.worker.min.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -147,4 +152,3 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
-

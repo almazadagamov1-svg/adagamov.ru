@@ -61,6 +61,21 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#ac3127}
 .record-head{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:11px}
 .record-head h3{margin:0}
 .inline-link{font-size:.86rem}
+.pdf-upload{align-items:flex-start}
+.pdf-upload .btn{width:auto}
+.nspd-report{margin:0 0 24px;border:1px solid #c6d4df;background:#f7fafc}
+.nspd-report h3{margin:0 0 5px}
+.nspd-head{padding:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.nspd-head p{margin:0;overflow-wrap:anywhere}
+.nspd-state{font-size:.87rem;line-height:1.45;color:var(--muted);padding:0 16px 15px;margin:0}
+.nspd-body{padding:0 16px 16px}
+.nspd-body h4{font-size:.92rem;margin:18px 0 7px}
+.nspd-body p{font-size:.87rem;line-height:1.48;margin:0 0 8px;overflow-wrap:anywhere}
+.nspd-body ul{margin:0;padding-left:19px}
+.nspd-body li{padding:3px 0;font-size:.87rem;line-height:1.44;overflow-wrap:anywhere}
+.nspd-body summary{cursor:pointer;font-size:.87rem;font-weight:700;padding:8px 0}
+.nspd-body pre{overflow:auto;font-size:.82rem;color:var(--ink)}
+.nspd-body .field{max-width:350px;margin:12px 0 5px}
 .actions{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--rule);padding:17px 0;margin-top:26px}
 .actions .primary{margin-left:auto}
 .check{border-top:1px solid var(--rule);padding:15px 0}
@@ -114,6 +129,8 @@ footer p{margin:0}
       <p>Заполните карточку объекта, внесите результаты проверок и соберите ТА в Word.</p>
     </div>
     <div class="tools">
+      <button type="button" class="btn" id="pick-nspd">Загрузить PDF НСПД</button>
+      <input id="nspd-file" type="file" accept=".pdf,application/pdf" aria-label="Отчёт НСПД в PDF" hidden>
       <button type="button" class="btn quiet" id="load-example">Загрузить пример</button>
       <button type="button" class="btn quiet" id="clear-form">Очистить форму</button>
     </div>
@@ -160,6 +177,20 @@ footer p{margin:0}
       <section class="stage" data-panel="1" aria-labelledby="heading-checks" hidden>
         <h2 id="heading-checks" tabindex="-1">Что проверили</h2>
         <p class="lead">Запишите результат, источник и дату. Для береговой линии предусмотрена отдельная строка.</p>
+        <section class="nspd-report" aria-labelledby="nspd-title">
+          <div class="nspd-head">
+            <div>
+              <h3 id="nspd-title">Отчёт «Помощник изыскателя»</h3>
+              <p class="hint" id="nspd-file-name">Справочная информация о территории изысканий</p>
+            </div>
+            <div class="tools pdf-upload">
+              <button type="button" class="btn" id="pick-nspd-in-checks">Выбрать PDF</button>
+              <button type="button" class="btn quiet" id="remove-nspd" hidden>Убрать PDF</button>
+            </div>
+          </div>
+          <p class="nspd-state" id="nspd-state" role="status">Загрузите PDF НСПД для разбора участка и ограничений.</p>
+          <div class="nspd-body" id="nspd-result" hidden></div>
+        </section>
         <div id="checks"></div>
         <p id="check-error" class="error" role="alert" hidden></p>
         <div class="actions"><button type="button" class="btn" data-goto="0">К объекту</button><button type="button" class="btn primary" id="assemble">Собрать ТА</button></div>
@@ -370,7 +401,312 @@ footer p{margin:0}
 })();
 
 </script>
+<script src="./nspd_parser.js" defer></script>
 <script>
+"use strict";
+
+let nspdReport = null;
+let uploadVersion = 0;
+let showingExample = true;
+let nspdObjectUrl = null;
+
+const nspdNumber = new Intl.NumberFormat("ru-RU",{maximumFractionDigits:3});
+const nspdCritical = /зоуит|зон[ыа] с особ|особо охраняем|оопт|водные объекты|берегов|лесничеств|водоохранн|прибрежн|инженерные сети|иные (?:зоны|природные территории)/i;
+const waterAndNature = /прибрежн|водоохранн|оопт|особо охраняем|лесничеств|затоплен|подтоплен|берегов/i;
+
+function spatialRecords(report) {
+  return report.results.filter(item => nspdCritical.test([item.section,item.subsection,item.type].join(" ")));
+}
+
+function recordLabel(item) {
+  return [item.name || item.type || item.section,item.number].filter(Boolean).join(" · ");
+}
+
+function pdfPagesText(pages) {
+  if (!pages?.length) return "";
+  return "стр. " + pages.join(", ");
+}
+
+function nspdDate(report) {
+  const date = report.date?.split("-").reverse().join(".");
+  return [date,report.time].filter(Boolean).join(" ");
+}
+
+function nspdScope(report) {
+  const scope = report.searchArea;
+  return [
+    Number.isFinite(scope?.radiusM) ? "Радиус " + metricDistance(scope.radiusM) : "",
+    metricArea(scope?.areaM2),
+    scope?.boundsText
+  ].filter(Boolean).join(" · ");
+}
+
+function metricArea(area) {
+  return Number.isFinite(area) ? nspdNumber.format(area) + " м²" : "";
+}
+
+function metricDistance(distance) {
+  if (!Number.isFinite(distance)) return "";
+  return distance >= 1000 ? nspdNumber.format(distance / 1000) + " км" : nspdNumber.format(distance) + " м";
+}
+
+function recordSummary(item) {
+  let metric = "";
+  if (item.relation === "intersection") {
+    const area = metricArea(item.contourAreaM2);
+    const share = Number.isFinite(item.contourPercent) ? nspdNumber.format(item.contourPercent) + "%" : "";
+    metric = [area,share].filter(Boolean).join(" / ");
+  } else if (item.relation === "nearby") {
+    metric = metricDistance(item.distanceM) + " до контура";
+  }
+  return [recordLabel(item),metric,pdfPagesText(item.pages)].filter(Boolean).join(" · ");
+}
+
+function crsSignature(text) {
+  const value = (text || "").toLowerCase().replace(/[‐‑–—]/g,"-").replace(/ё/g,"е");
+  const match = value.match(/мск\s*[- ]?\s*(\d+)\s*[,;]?\s*зона\s*(\d+)/);
+  return match ? "мск-" + match[1] + ":" + match[2] : value.trim().replace(/\s+/g," ");
+}
+
+function coordinateRows(text) {
+  const rows = text.trim().split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const points = [];
+  const rowPattern = /^(?:(?:\d+[.)]?)\s+)?(-?\d+(?:[.,]\d+)?)\s*[;\t ]\s*(-?\d+(?:[.,]\d+)?)$/;
+  for (const [index,line] of rows.entries()) {
+    if (index === 0 && /^(?:№\s*)?[XYХУ]\s+[XYХУ]$/i.test(line)) continue;
+    const match = line.match(rowPattern);
+    if (!match) return [];
+    points.push({x:Number(match[1].replace(",",".")),y:Number(match[2].replace(",","."))});
+  }
+  return points;
+}
+
+function samePoint(a,b) {
+  return Math.abs(Number(a.x)-Number(b.x)) < 0.0050001 && Math.abs(Number(a.y)-Number(b.y)) < 0.0050001;
+}
+
+function openRing(points) {
+  return points.length > 1 && samePoint(points[0],points.at(-1)) ? points.slice(0,-1) : points;
+}
+
+function matchNspdContour() {
+  if (!nspdReport?.contour) return "unavailable";
+  const contour = nspdReport.contour;
+  const fromReport = openRing(contour.points || []);
+  const entered = openRing(coordinateRows(val("contour")));
+  const expectedCrs = crsSignature(contour.crs);
+  const caseCrs = crsSignature(val("crs"));
+  if (fromReport.length < 3 || !expectedCrs || entered.length < 3 || !caseCrs) return "unavailable";
+  if (caseCrs !== expectedCrs || entered.length !== fromReport.length) return "different";
+  for (let start = 0; start < fromReport.length; start++) {
+    if (!samePoint(fromReport[start],entered[0])) continue;
+    for (const direction of [1,-1]) {
+      if (entered.every((point,i) => samePoint(point,fromReport[(start + direction * i + fromReport.length) % fromReport.length]))) {
+        return "matched";
+      }
+    }
+  }
+  return "different";
+}
+
+function nspdMatchText(match = matchNspdContour()) {
+  if (match === "matched") return "Координаты и система координат отчёта совпадают с контуром из ТЗ.";
+  if (match === "different") return "Координаты или система координат отчёта отличаются от контура из ТЗ.";
+  return "Чтобы связать пересечения с делом, вставьте в карточку координаты и систему координат контура из ТЗ.";
+}
+
+function nspdIntersections() {
+  return nspdReport && matchNspdContour() === "matched" ?
+    spatialRecords(nspdReport).filter(item => item.relation === "intersection") : [];
+}
+
+function nspdShoreline() {
+  const line = nspdReport.shoreline;
+  if (line?.status === "requires_check" && line.pages?.length) return "Береговая линия требует сверки геометрии. Раздел отчёта: " + pdfPagesText(line.pages) + ".";
+  return "Береговая линия требует отдельной проверки по НСПД или координатам из акта.";
+}
+
+function prioritizeNearby(items) {
+  return [...items].sort((a,b) =>
+    Number(waterAndNature.test(recordLabel(b))) - Number(waterAndNature.test(recordLabel(a))) ||
+    (a.distanceM ?? Infinity) - (b.distanceM ?? Infinity)
+  );
+}
+
+function addText(parent,tag,value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  parent.append(node);
+  return node;
+}
+
+function addRecordList(parent,items,showEvidence = false) {
+  const list = document.createElement("ul");
+  for (const item of items) {
+    const line = addText(list,"li",recordSummary(item));
+    if (showEvidence && (item.act || item.restriction || item.source)) {
+      const detail = document.createElement("details");
+      addText(detail,"summary","Реквизиты и ограничения");
+      if (item.act) addText(detail,"p",item.act);
+      if (item.restriction) addText(detail,"p",item.restriction);
+      if (item.source) addText(detail,"p",item.source);
+      line.append(detail);
+    }
+  }
+  parent.append(list);
+}
+
+function updateNspdResult() {
+  const root = $("nspd-result");
+  if (!nspdReport) return;
+  const matchText = root.querySelector("#nspd-match");
+  if (matchText) matchText.textContent = nspdMatchText();
+}
+
+function renderNspdResult() {
+  const root = $("nspd-result");
+  root.replaceChildren();
+  root.hidden = !nspdReport;
+  if (!nspdReport) return;
+
+  const all = spatialRecords(nspdReport);
+  const intersections = all.filter(item => item.relation === "intersection");
+  const nearby = prioritizeNearby(all.filter(item => item.relation === "nearby"));
+  const unresolved = all.filter(item => item.relation === "unresolved");
+  const contour = nspdReport.contour || {};
+  const detail = [nspdDate(nspdReport),metricArea(contour.areaM2),contour.crs].filter(Boolean).join(" · ");
+  const link = addText(root,"a","Открыть загруженный PDF");
+  link.href = nspdObjectUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.className = "inline-link";
+  addText(root,"h4","Территория отчёта");
+  if (detail) addText(root,"p",detail);
+  addText(root,"p",nspdMatchText()).id = "nspd-match";
+  const mapScale = nspdReport.mapScale;
+  if (mapScale) addText(root,"p","Масштаб карты в отчёте 1:" + nspdNumber.format(mapScale) + ".");
+  const declaredScope = nspdScope(nspdReport);
+  if (declaredScope) addText(root,"p","Граница поиска по PDF. " + declaredScope + ".");
+  const scope = document.createElement("label");
+  scope.className = "field";
+  scope.append("Граница поиска в НСПД");
+  const scopeInput = document.createElement("input");
+  scopeInput.id = "nspd-scope";
+  scopeInput.placeholder = "Укажите настройку, если она известна";
+  scopeInput.maxLength = 160;
+  scopeInput.value = nspdReport.scopeNote || "";
+  scopeInput.addEventListener("input",() => {nspdReport.scopeNote = scopeInput.value.trim();});
+  scope.append(scopeInput);
+  root.append(scope);
+  if (contour.points?.length) {
+    const coordinates = document.createElement("details");
+    addText(coordinates,"summary","Координаты из отчёта");
+    addText(coordinates,"pre",contour.points.map(row => row.x + "\t" + row.y).join("\n"));
+    root.append(coordinates);
+  }
+
+  addText(root,"h4","Пересечения по отчёту · " + intersections.length);
+  if (intersections.length) addRecordList(root,intersections,true);
+  else addText(root,"p","По распознанным строкам нужны сведения для подтверждения пересечений.");
+
+  if (nearby.length) {
+    addText(root,"h4","Объекты рядом · " + nearby.length);
+    addRecordList(root,nearby.slice(0,4));
+    if (nearby.length > 4) {
+      const more = document.createElement("details");
+      addText(more,"summary","Остальные объекты рядом · " + (nearby.length - 4));
+      addRecordList(more,nearby.slice(4));
+      root.append(more);
+    }
+  }
+  if (unresolved.length) {
+    const other = document.createElement("details");
+    addText(other,"summary","Строки для уточнения · " + unresolved.length);
+    addRecordList(other,unresolved);
+    root.append(other);
+  }
+  addText(root,"h4","Береговая линия");
+  addText(root,"p",nspdShoreline());
+  for (const warning of nspdReport.warnings || []) addText(root,"p",warning);
+}
+
+function clearNspd() {
+  uploadVersion++;
+  if (nspdObjectUrl) URL.revokeObjectURL(nspdObjectUrl);
+  nspdObjectUrl = null;
+  nspdReport = null;
+  $("nspd-file").value = "";
+  $("nspd-file-name").textContent = "Справочная информация о территории изысканий";
+  $("nspd-state").textContent = "Загрузите PDF НСПД для разбора участка и ограничений.";
+  $("remove-nspd").hidden = true;
+  renderNspdResult();
+}
+
+async function importNspd(file) {
+  const version = ++uploadVersion;
+  $("remove-nspd").hidden = false;
+  show(1);
+  const status = $("nspd-state");
+  status.textContent = "Открываем PDF…";
+  try {
+    const {readPdfPages} = await import("./nspd_pdf.js");
+    const pages = await readPdfPages(file,(read,total) => {
+      if (version === uploadVersion) status.textContent = "Читаем страницы PDF: " + read + " из " + total + "…";
+    });
+    if (version !== uploadVersion) return;
+    const parsed = window.parseNspdReport(pages);
+    if (!parsed?.title || !Array.isArray(parsed.results)) throw new Error("Не удалось распознать структуру отчёта НСПД.");
+    if (showingExample) {
+      fill({});
+      showingExample = false;
+    }
+    if (nspdObjectUrl) URL.revokeObjectURL(nspdObjectUrl);
+    nspdObjectUrl = URL.createObjectURL(file);
+    nspdReport = {...parsed,filename:file.name,pageCount:pages.length};
+    $("nspd-file-name").textContent = file.name;
+    status.textContent = "PDF разобран. Страниц: " + pages.length + ".";
+    renderNspdResult();
+    refresh();
+  } catch (error) {
+    if (version !== uploadVersion) return;
+    const detail = error?.userMessage || error.message || "Проверьте файл и загрузите отчёт заново.";
+    status.textContent = detail + (nspdReport ? " В деле остался предыдущий отчёт." : "");
+    $("remove-nspd").hidden = !nspdReport;
+  } finally {
+    if (version === uploadVersion) $("nspd-file").value = "";
+  }
+}
+
+function nspdWordSection() {
+  if (!nspdReport) return null;
+  const contour = nspdReport.contour || {};
+  const all = spatialRecords(nspdReport);
+  const intersections = all.filter(item => item.relation === "intersection");
+  const nearby = prioritizeNearby(all.filter(item => item.relation === "nearby"));
+  const details = [
+    "Источник. " + nspdReport.filename + ".",
+    [nspdDate(nspdReport),metricArea(contour.areaM2),contour.crs].filter(Boolean).join(" · "),
+    nspdScope(nspdReport) ? "Граница поиска по PDF. " + nspdScope(nspdReport) + "." : "",
+    nspdReport.scopeNote ? "Граница поиска в НСПД по данным сотрудника. " + nspdReport.scopeNote : "",
+    nspdMatchText(),
+    "Пересечения с территорией отчёта. " + intersections.length + ".",
+    ...intersections.flatMap(item => [recordSummary(item),item.act,item.restriction,item.source]),
+    nearby.length ? "По соседству с территорией отчёта. " + nearby.length + " записей. Ближайшие и профильные объекты:" : "",
+    ...nearby.slice(0,8).map(recordSummary),
+    nspdShoreline(),
+    ...(nspdReport.warnings || [])
+  ];
+  return section("Разбор PDF НСПД",details);
+}
+
+for (const id of ["pick-nspd","pick-nspd-in-checks"]) {
+  document.getElementById(id).addEventListener("click",() => document.getElementById("nspd-file").click());
+}
+document.getElementById("nspd-file").addEventListener("change",event => {
+  if (event.target.files[0]) importNspd(event.target.files[0]);
+});
+document.getElementById("remove-nspd").addEventListener("click",() => {clearNspd();refresh();});
+
 "use strict";
 
 const checks = [
@@ -439,6 +775,9 @@ function route() {
   if (val("shore-status") === "found") {
     return ["Есть пересечение","Уточните, какая часть контура пересекает береговую линию, и как это влияет на схему работ."];
   }
+  if (nspdIntersections().length && !isDocumented("zones")) {
+    return ["Маршрут с условием","Сверьте по актам ограничения для пересечений, найденных в отчёте НСПД."];
+  }
   const todo = activeChecks().find(check => !isDocumented(check.id));
   if (todo) return ["Сначала уточнение","Завершите проверку «" + todo.name + "» по контуру из ТЗ."];
   const relevant = activeChecks().find(check => check.id !== "gvr" && val(check.id + "-status") === "found");
@@ -464,6 +803,7 @@ function refresh() {
   $("next-action").textContent = next;
   $("route-status").textContent = status;
   $("route-action").textContent = next;
+  updateNspdResult();
 }
 
 function fill(values) {
@@ -554,8 +894,14 @@ function reportData(working) {
         statusText + ".",val(check.id + "-note"),labeled("Дата проверки",checkedOn),labeled("Источник",val(check.id + "-source"))
       ]));
     }
-  } else if (open.length) {
-    sections.push(section("Что ещё уточняем", [open.join(", ") + "."]));
+  }
+  if (working && nspdReport) sections.push(nspdWordSection());
+  if (!working) {
+    const intersections = nspdIntersections();
+    if (intersections.length) sections.push(section("Ограничения по отчёту НСПД",[
+      ...intersections.map(recordLabel),"Условия применения ограничений уточняются по актам."
+    ]));
+    if (open.length) sections.push(section("Что ещё уточняем", [open.join(", ") + "."]));
   }
   return {title:heading + " — " + val("water"),subtitle:"Черновик из эскиза · " + val("region"),sections};
 }
@@ -597,10 +943,11 @@ $("go-checks").addEventListener("click",() => go(1));
 $("assemble").addEventListener("click",() => go(2));
 $("download-client").addEventListener("click",() => download(false));
 $("download-working").addEventListener("click",() => download(true));
-$("load-example").addEventListener("click",() => {fill(example);show(0);});
-$("clear-form").addEventListener("click",() => {fill({});show(0);});
+$("load-example").addEventListener("click",() => {clearNspd();showingExample=true;fill(example);show(0);});
+$("clear-form").addEventListener("click",() => {clearNspd();showingExample=false;fill({});show(0);});
 $("case-form").addEventListener("submit",event => event.preventDefault());
 $("case-form").addEventListener("input",event => {
+  showingExample = false;
   event.target.removeAttribute("aria-invalid");
   refresh();
   if (currentStep === 2) {
