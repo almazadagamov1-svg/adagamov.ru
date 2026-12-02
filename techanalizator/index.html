@@ -78,6 +78,8 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#ac3127}
 .nspd-head{padding:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .nspd-head p{margin:0;overflow-wrap:anywhere}
 .nspd-state{font-size:.87rem;line-height:1.45;color:var(--muted);padding:0 16px 15px;margin:0}
+.nspd-handoff{margin:0 16px 10px}
+.nspd-handoff .btn{width:auto;min-height:36px}
 .nspd-body{padding:0 16px 16px}
 .nspd-body h4{font-size:.92rem;margin:18px 0 7px}
 .nspd-body p{font-size:.87rem;line-height:1.48;margin:0 0 8px;overflow-wrap:anywhere}
@@ -95,6 +97,8 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#ac3127}
 .check-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
 .check-grid .wide{grid-column:1/-1}
 .check-grid textarea{min-height:66px}
+.shore-action{margin:10px 0 0}
+.shore-action a{display:inline-block;margin-top:3px}
 .error{color:#a02119;font-size:.88rem;margin:14px 0 0;line-height:1.4}
 .output-status{margin:0 0 18px;padding:14px 16px;background:var(--blue-wash);border-left:3px solid var(--accent);line-height:1.45}
 .output-status strong{display:block;margin-bottom:5px}
@@ -218,6 +222,14 @@ footer p{margin:0}
               <button type="button" class="btn" id="pick-nspd-in-checks">Выбрать PDF</button>
               <button type="button" class="btn quiet" id="remove-nspd" hidden>Убрать PDF</button>
             </div>
+          </div>
+          <div class="nspd-handoff">
+            <p class="hint">В НСПД откройте «Помощник изыскателя» и задайте территорию по координатам контура из ТЗ.</p>
+            <div class="tools">
+              <a class="inline-link" href="https://nspd.gov.ru/#top_section" target="_blank" rel="noopener noreferrer">Сервисы НСПД</a>
+              <button type="button" class="btn" id="copy-nspd-contour" hidden>Скопировать точки из ТЗ</button>
+            </div>
+            <p class="hint" id="nspd-handoff-status" role="status" hidden></p>
           </div>
           <p class="nspd-state" id="nspd-state" role="status">Загрузите PDF НСПД для разбора участка и ограничений.</p>
           <div class="nspd-body" id="nspd-result" hidden></div>
@@ -496,43 +508,55 @@ function recordSummary(item) {
 function crsSignature(text) {
   const value = (text || "").toLowerCase().replace(/[‐‑–—]/g,"-").replace(/ё/g,"е");
   const match = value.match(/мск\s*[- ]?\s*(\d+)\s*[,;]?\s*зона\s*(\d+)/);
+  if (/^(?:wgs[ -]?84|epsg\s*:\s*4326)$/.test(value.trim())) return "wgs-84";
   return match ? "мск-" + match[1] + ":" + match[2] : value.trim().replace(/\s+/g," ");
 }
 
-function coordinateRows(text) {
+function coordinateRows(text,allowCommaPair = false) {
   const rows = text.trim().split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const points = [];
   const rowPattern = /^(?:(?:\d+[.)]?)\s+)?(-?\d+(?:[.,]\d+)?)\s*[;\t ]\s*(-?\d+(?:[.,]\d+)?)$/;
+  const commaPair = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/;
   for (const [index,line] of rows.entries()) {
     if (index === 0 && /^(?:№\s*)?[XYХУ]\s+[XYХУ]$/i.test(line)) continue;
-    const match = line.match(rowPattern);
+    const match = line.match(rowPattern) || (allowCommaPair && line.match(commaPair));
     if (!match) return [];
     points.push({x:Number(match[1].replace(",",".")),y:Number(match[2].replace(",","."))});
   }
   return points;
 }
 
-function samePoint(a,b) {
-  return Math.abs(Number(a.x)-Number(b.x)) < 0.0050001 && Math.abs(Number(a.y)-Number(b.y)) < 0.0050001;
+function caseContourPoints() {
+  return coordinateRows(val("contour"),crsSignature(val("crs")) === "wgs-84");
 }
 
-function openRing(points) {
-  return points.length > 1 && samePoint(points[0],points.at(-1)) ? points.slice(0,-1) : points;
+function samePoint(a,b,tolerance) {
+  return Math.abs(Number(a.x)-Number(b.x)) < tolerance && Math.abs(Number(a.y)-Number(b.y)) < tolerance;
+}
+
+function openRing(points,tolerance) {
+  return points.length > 1 && samePoint(points[0],points.at(-1),tolerance) ? points.slice(0,-1) : points;
 }
 
 function matchNspdContour() {
   if (!nspdReport?.contour) return "unavailable";
   const contour = nspdReport.contour;
-  const fromReport = openRing(contour.points || []);
-  const entered = openRing(coordinateRows(val("contour")));
   const expectedCrs = crsSignature(contour.crs);
   const caseCrs = crsSignature(val("crs"));
+  const reportPoints = contour.points || [];
+  const casePoints = caseContourPoints();
+  // Half a centimetre in planar coordinates would be hundreds of metres in degrees.
+  const angular = expectedCrs === "wgs-84" || [...reportPoints,...casePoints].every(point =>
+    Math.abs(point.x) <= 180 && Math.abs(point.y) <= 180);
+  const tolerance = angular ? 0.00000005 : 0.0050001;
+  const fromReport = openRing(reportPoints,tolerance);
+  const entered = openRing(casePoints,tolerance);
   if (fromReport.length < 3 || !expectedCrs || entered.length < 3 || !caseCrs) return "unavailable";
   if (caseCrs !== expectedCrs || entered.length !== fromReport.length) return "different";
   for (let start = 0; start < fromReport.length; start++) {
-    if (!samePoint(fromReport[start],entered[0])) continue;
+    if (!samePoint(fromReport[start],entered[0],tolerance)) continue;
     for (const direction of [1,-1]) {
-      if (entered.every((point,i) => samePoint(point,fromReport[(start + direction * i + fromReport.length) % fromReport.length]))) {
+      if (entered.every((point,i) => samePoint(point,fromReport[(start + direction * i + fromReport.length) % fromReport.length],tolerance))) {
         return "matched";
       }
     }
@@ -548,7 +572,8 @@ function nspdMatchText(match = matchNspdContour()) {
 
 function nspdIntersections() {
   return nspdReport && matchNspdContour() === "matched" ?
-    spatialRecords(nspdReport).filter(item => item.relation === "intersection") : [];
+    spatialRecords(nspdReport).filter(item => item.relation === "intersection" &&
+      ![item.section,item.subsection,item.type,item.name].some(value => /^берегов[а-яё]* лини[а-яё]*/i.test(value?.trim() || ""))) : [];
 }
 
 function nspdShoreline() {
@@ -744,7 +769,8 @@ const checks = [
   {id:"gvr", name:"Запись ГВР", results:["Запись подтверждена","Запись не найдена"], url:"https://verum.icu/scripts/interface_gvr_search.php", link:"Поиск ГВР"},
   {id:"rights", name:"Действующее водопользование", results:["Пересечение выявлено","В проверенном источнике не выявлено"]},
   {id:"zones", name:"ЗОУИТ и ООПТ", results:["Ограничения выявлены","В проверенных слоях не выявлены"], url:"https://nspd.gov.ru/", link:"НСПД"},
-  {id:"shore", name:"Береговая линия", results:["Пересечение подтверждено","Координаты сверены, пересечения нет"], url:"https://nspd.gov.ru/", link:"Карта НСПД"},
+  {id:"shore", name:"Береговая линия", results:["Пересечение подтверждено","Координаты сверены, пересечения нет"],
+    options:[["line-visible","Линия найдена, нужна сверка"],["layer-missing","Линии нет в слое НСПД"],["coordinates-missing","Координаты линии не найдены"]]},
   {id:"rvu", name:"Сформированные РВУ", results:["Пересечение подтверждено","В проверенном источнике не выявлено"], purpose:"Рыбоводство"}
 ];
 
@@ -777,14 +803,62 @@ for (const check of checks) {
   block.setAttribute("aria-labelledby", check.id + "-title");
   const link = check.url
     ? '<a class="inline-link" href="' + check.url + '" target="_blank" rel="noopener noreferrer">' + check.link + '</a>' : "";
+  const pendingOptions = (check.options || []).map(([value,label]) => '<option value="' + value + '">' + label + '</option>').join("");
   block.innerHTML = '<div class="check-heading"><h3 id="' + check.id + '-title">' + check.name + '</h3>' + link + '</div>' +
     '<div class="check-grid"><label class="field">Результат<select id="' + check.id + '-status">' +
-    '<option value="pending">Требует проверки</option><option value="found">' + check.results[0] + '</option>' +
+    '<option value="pending">Требует проверки</option>' + pendingOptions + '<option value="found">' + check.results[0] + '</option>' +
     '<option value="clear">' + check.results[1] + '</option></select></label>' +
     '<label class="field">Дата проверки<input type="date" id="' + check.id + '-date"></label>' +
     '<label class="field wide">Источник<input id="' + check.id + '-source" maxlength="500" placeholder="Ссылка или реквизиты документа"></label>' +
     '<label class="field wide">Что установили<textarea id="' + check.id + '-note" maxlength="1200" placeholder="Граница, ограничение или что ещё уточнить"></textarea></label></div>';
+  if (check.id === "shore") {
+    const action = addText(block,"p","");
+    action.id = "shore-action";
+    action.className = "hint shore-action";
+    action.setAttribute("aria-live","polite");
+  }
   $("checks").append(block);
+}
+
+function shorelineAction() {
+  const status = val("shore-status");
+  if (resolved(status)) return isDocumented("shore") ? null : {text:"Укажите дату и источник сверки береговой линии."};
+  if (status === "line-visible") {
+    return {text:"Сверьте линию с контуром из ТЗ в одной системе координат. Зафиксируйте пересечение или его отсутствие."};
+  }
+  if (status === "layer-missing" && /московск(?:ая|ой)\s+обл|подмосковье|^мо$/i.test(val("region"))) {
+    return {
+      text:"Найдите распоряжение Минэкологии Московской области по водному объекту и координатное приложение. Если координат нужного отрезка нет, выберите «Координаты линии не найдены».",
+      url:"https://mep.mosreg.ru/dokumenty/normotvorchestvo/normativnye-pravovye-akty-izdannye-ministerst",
+      label:"Распоряжения Минэкологии МО"
+    };
+  }
+  if (status === "layer-missing" || status === "coordinates-missing") {
+    return {
+      text:"Запросите сведения ГВР о береговой линии по нужному отрезку (таблица № 7). Запросите также копию акта с координатным приложением, если оно имеется.",
+      url:"https://voda.gov.ru/gosuslugi/predostavlenie-svedeniy-iz-gosudarstvennogo-vodnogo-reestra-i-kopiy-dokumentov-soderzhashchikh-svedeniya-vklyuchennye-v-gosudarstvennyy-vodnyy-reestr/",
+      label:"Запросить сведения и документы ГВР"
+    };
+  }
+  return {
+    text:"Откройте слой береговых линий НСПД и сверьте линию с контуром из ТЗ.",
+    url:"https://nspd.gov.ru/",
+    label:"Карта НСПД"
+  };
+}
+
+function updateShorelineAction() {
+  const target = $("shore-action");
+  const action = shorelineAction();
+  target.hidden = !action;
+  target.textContent = action?.text || "";
+  if (action?.url) {
+    target.append(document.createElement("br"));
+    const link = addText(target,"a",action.label);
+    link.href = action.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
 }
 
 function route() {
@@ -798,10 +872,7 @@ function route() {
     return ["Сначала уточнение","Сверьте водный объект и код ГВР. Сохраните источник записи и дату проверки."];
   }
   if (!isDocumented("shore")) {
-    const action = val("region").toLowerCase().includes("московск")
-      ? "Сверьте контур со слоем береговых линий НСПД. Если линии на карте нет, найдите распоряжение Минэкологии Московской области и координатное приложение. Если координат нет, запросите сведения ГВР о береговой линии."
-      : "Сверьте контур со слоем береговых линий НСПД. Если координат нет, уточните их по акту или запросите сведения ГВР о береговой линии.";
-    return ["Сначала уточнение",action];
+    return ["Сначала уточнение",shorelineAction().text];
   }
   if (val("shore-status") === "found") {
     return ["Есть пересечение","Уточните, какая часть контура пересекает береговую линию, и как это влияет на схему работ."];
@@ -834,6 +905,9 @@ function refresh() {
   $("next-action").textContent = next;
   $("route-status").textContent = status;
   $("route-action").textContent = next;
+  $("copy-nspd-contour").hidden = !val("crs") || caseContourPoints().length < 3;
+  $("nspd-handoff-status").hidden = true;
+  updateShorelineAction();
   updateNspdResult();
 }
 
@@ -922,7 +996,8 @@ function reportData(working) {
       const statusText = $(check.id + "-status").selectedOptions[0].textContent;
       const checkedOn = val(check.id + "-date").split("-").reverse().join(".");
       sections.push(section(check.name,[
-        statusText + ".",val(check.id + "-note"),labeled("Дата проверки",checkedOn),labeled("Источник",val(check.id + "-source"))
+        statusText + ".",val(check.id + "-note"),labeled("Дата проверки",checkedOn),labeled("Источник",val(check.id + "-source")),
+        check.id === "shore" ? shorelineAction()?.text : ""
       ]));
     }
   }
@@ -971,6 +1046,18 @@ for (const tab of document.querySelectorAll("[data-step],[data-goto]")) {
   tab.addEventListener("click",() => go(Number(tab.dataset.step ?? tab.dataset.goto)));
 }
 $("go-checks").addEventListener("click",() => go(1));
+$("copy-nspd-contour").addEventListener("click",async () => {
+  const status = $("nspd-handoff-status");
+  const points = caseContourPoints();
+  if (!val("crs") || points.length < 3) return;
+  try {
+    await navigator.clipboard.writeText(points.map(point => point.x + "\t" + point.y).join("\n"));
+    status.textContent = "Точки из ТЗ скопированы. Система координат — " + val("crs") + ".";
+  } catch {
+    status.textContent = "Скопируйте точки из поля «Координаты или описание» на вкладке «Объект».";
+  }
+  status.hidden = false;
+});
 $("assemble").addEventListener("click",() => go(2));
 $("download-client").addEventListener("click",() => download(false));
 $("download-working").addEventListener("click",() => download(true));
