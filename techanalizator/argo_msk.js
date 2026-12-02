@@ -3,6 +3,7 @@ const separated = new RegExp("^\\s*(" + degree + ")\\s*(?:;|\\s+)\\s*(" + degree
 const commaSeparated = /^\s*([+-]?\d{1,3}(?:\.\d{1,12})?)\s*,\s*([+-]?\d{1,3}(?:\.\d{1,12})?)\s*$/;
 const zoneEdgeMargin = 0.02;
 const regionalEdgeMargin = 0.025;
+const districtEdgeMargin = 0.0005;
 
 export function parseCoordinates(text) {
   const match = text.trim().match(separated) || text.trim().match(commaSeparated);
@@ -45,7 +46,7 @@ export function findRegions(point, features) {
   return matchingFeatures(point,features).map(feature => feature.properties);
 }
 
-function nearAdministrativeEdge(point, feature) {
+function nearAdministrativeEdge(point, feature, margin) {
   const {type,coordinates} = feature.geometry;
   const polygons = type === "Polygon" ? [coordinates] : coordinates;
   const longitudeScale = Math.cos(point.latitude * Math.PI / 180);
@@ -59,19 +60,36 @@ function nearAdministrativeEdge(point, feature) {
       const dy = by - ay;
       const length = dx * dx + dy * dy;
       const t = length ? Math.max(0,Math.min(1,-(ax * dx + ay * dy)/length)) : 0;
-      if (Math.hypot(ax+t*dx,ay+t*dy) <= regionalEdgeMargin) return true;
+      if (Math.hypot(ax+t*dx,ay+t*dy) <= margin) return true;
     }
     return false;
   }));
 }
 
-export function resolveMsk(point, boundaries, registry) {
+function matchDistrict(point, districts, registry) {
+  const matches = matchingFeatures(point,districts.features);
+  if (matches.length !== 1 || nearAdministrativeEdge(point,matches[0],districtEdgeMargin)) return null;
+  const region = matches[0].properties;
+  const entry = registry.regions[region.code];
+  const zone = entry?.zones.find(item => item.number === entry.districtZones?.[region.district] &&
+    item.status !== "no_listed_districts");
+  if (!zone) return null;
+  const source = districts.metadata?.sources?.find(item => item.district === region.district);
+  return {
+    state:"matched",region,zoneOptions:[zone.title],sources:entry.sources || [],
+    districtSource: region.sourceUrl || source?.sourceUrl || districts.metadata?.sourceUrl
+  };
+}
+
+export function resolveMsk(point, boundaries, registry, districts = {features:[]}) {
+  const district = matchDistrict(point,districts,registry);
+  if (district) return district;
   const candidates = matchingFeatures(point,boundaries.features);
   if (candidates.length !== 1) {
     return {state:candidates.length ? "near-region-edge" : "missing-region",zoneOptions:[]};
   }
   const region = candidates[0].properties;
-  if (nearAdministrativeEdge(point,candidates[0])) {
+  if (nearAdministrativeEdge(point,candidates[0],regionalEdgeMargin)) {
     return {state:"near-region-edge",region,zoneOptions:[]};
   }
   const entry = registry.regions[region.code];

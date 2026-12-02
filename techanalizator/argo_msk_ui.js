@@ -1,4 +1,4 @@
-import {parseCoordinates,resolveMsk} from "./argo_msk.js";
+import {parseCoordinates,resolveMsk} from "./argo_msk.js?v=2";
 
 const element = id => document.getElementById(id);
 const pointInput = element("msk-point");
@@ -18,7 +18,10 @@ async function readJson(path) {
 
 function loadData() {
   if (!loadingData) {
-    loadingData = Promise.all([readJson("./msk_boundaries.json"),readJson("./msk_zones.json")])
+    loadingData = Promise.all([
+      readJson("./msk_boundaries.json"),readJson("./msk_zones.json?v=2"),
+      readJson("./msk_districts.json").catch(() => ({features:[]}))
+    ])
       .catch(error => {loadingData = null; throw error;});
   }
   return loadingData;
@@ -43,13 +46,15 @@ function fail(input,message) {
   errorMessage.hidden = false;
 }
 
-function sourceLinks(sources, boundaries) {
+function sourceLinks(result, boundaries) {
   const row = element("msk-sources");
   row.replaceChildren();
-  if (boundaries.metadata?.source) {
+  if (result.districtSource) {
+    addSource(row,result.districtSource,"Граница округа · © OpenStreetMap");
+  } else if (boundaries.metadata?.source) {
     addSource(row,"https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/","Границы регионов");
   }
-  for (const [index,source] of (sources || []).slice(0,2).entries()) {
+  for (const [index,source] of (result.sources || []).slice(0,2).entries()) {
     const url = typeof source === "string" ? source : source.url;
     addSource(row,url,index ? "Документ по региону" : "Справочник МСК");
   }
@@ -74,12 +79,12 @@ function headline(result) {
 }
 
 function explanation(result) {
-  const area = result.region ? result.region.name + ". " : "";
+  const area = result.region ? [result.region.name,result.region.districtName].filter(Boolean).join(", ") + "." : "";
   if (result.state === "matched") return area;
-  if (result.state === "estimated") return area + "Зона подобрана по долготе. Для точного выбора сверьте её с МСК на выписке ЕГРН.";
+  if (result.state === "estimated") return area + " Зона подобрана по долготе. Для точного выбора сверьте её с МСК на выписке ЕГРН.";
   if (result.state === "near-region-edge") return area;
-  if (result.state === "missing-zone") return area + (result.zoneOptions.length ? "Возможные зоны: " + result.zoneOptions.join(", ") + "." : "");
-  if (result.state === "missing-rules") return area + "Для этой территории правил выбора зоны пока нет.";
+  if (result.state === "missing-zone") return area + (result.zoneOptions.length ? " Возможные зоны: " + result.zoneOptions.join(", ") + "." : "");
+  if (result.state === "missing-rules") return area + " Для этой территории правил выбора зоны пока нет.";
   return "Проверьте порядок координат.";
 }
 
@@ -96,16 +101,16 @@ async function lookup() {
   runButton.disabled = true;
   runButton.textContent = "Определяю…";
   try {
-    const [boundaries,registry] = await loadData();
+    const [boundaries,registry,districts] = await loadData();
     if (revision !== current) return;
-    const result = resolveMsk(point,boundaries,registry);
+    const result = resolveMsk(point,boundaries,registry,districts);
     last = point;
     element("msk-answer").textContent = headline(result);
     element("msk-explanation").textContent = explanation(result);
     element("msk-argo-line").textContent = point.clipboard;
     element("msk-argo-instruction").hidden = !["matched","estimated"].includes(result.state);
     status.textContent = "";
-    sourceLinks(result.sources,boundaries);
+    sourceLinks(result,boundaries);
     output.hidden = false;
   } catch {
     if (revision === current) fail(null,"Не удалось загрузить справочник МСК. Повторите попытку.");

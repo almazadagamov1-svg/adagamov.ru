@@ -127,6 +127,9 @@ jobs:
           printf '%s  %s\n' 'd1a9abbb9e49e49d38e758d52c54eab090b6327bb2d37e5f2d76b811fd96d379' 'techanalizator/msk_boundaries.json.gz' | sha256sum -c -
           gzip -dc techanalizator/msk_boundaries.json.gz > _site/techanalizator/msk_boundaries.json
           test -s _site/techanalizator/msk_boundaries.json
+          printf '%s  %s\n' 'f1fff2d3a7d0b7e8d8af766fe6029eedf8e5d66b838d39e10acdc4de298c60c0' 'techanalizator/msk_districts.json.gz' | sha256sum -c -
+          gzip -dc techanalizator/msk_districts.json.gz > _site/techanalizator/msk_districts.json
+          test -s _site/techanalizator/msk_districts.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
