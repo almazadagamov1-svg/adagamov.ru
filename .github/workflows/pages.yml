@@ -130,6 +130,14 @@ jobs:
           printf '%s  %s\n' 'f1fff2d3a7d0b7e8d8af766fe6029eedf8e5d66b838d39e10acdc4de298c60c0' 'techanalizator/msk_districts.json.gz' | sha256sum -c -
           gzip -dc techanalizator/msk_districts.json.gz > _site/techanalizator/msk_districts.json
           test -s _site/techanalizator/msk_districts.json
+          install -m 0644 techanalizator/nearest_locality.js _site/techanalizator/
+          for dataset in msk_area msk_places; do
+            install -D -m 0644 "techanalizator/$dataset/index.json" "_site/techanalizator/$dataset/index.json"
+            for archive in "techanalizator/$dataset/"*.json.gz; do
+              filename=$(basename "${archive%.gz}")
+              gzip -dc "$archive" > "_site/techanalizator/$dataset/$filename"
+            done
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

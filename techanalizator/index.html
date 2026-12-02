@@ -166,6 +166,7 @@ footer p{margin:0}
           <div class="msk-result" id="msk-result" hidden>
             <strong id="msk-answer" role="status"></strong>
             <p class="hint" id="msk-explanation"></p>
+            <p class="hint" id="msk-locality" hidden></p>
             <p><code class="msk-output" id="msk-argo-line"></code></p>
             <p class="hint" id="msk-argo-instruction">В АРГО выберите «Файл» → «Импорт координат» и включите преобразование из WGS‑84. Затем выберите МСК из подсказки.</p>
             <div class="tools">
@@ -988,6 +989,6 @@ $("case-form").addEventListener("input",event => {
 });
 fill(example);
 </script>
-<script type="module" src="./argo_msk_ui.js?v=2"></script>
+<script type="module" src="./argo_msk_ui.js?v=3"></script>
 </body>
 </html>

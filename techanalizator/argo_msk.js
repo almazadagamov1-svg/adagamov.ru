@@ -4,6 +4,8 @@ const commaSeparated = /^\s*([+-]?\d{1,3}(?:\.\d{1,12})?)\s*,\s*([+-]?\d{1,3}(?:
 const zoneEdgeMargin = 0.02;
 const regionalEdgeMargin = 0.025;
 const districtEdgeMargin = 0.0005;
+// Degree-equivalent distance on the simplified administrative layer, about 1 km.
+const municipalEdgeMargin = 0.009;
 
 export function parseCoordinates(text) {
   const match = text.trim().match(separated) || text.trim().match(commaSeparated);
@@ -31,12 +33,16 @@ function inPolygon(longitude,latitude,polygon) {
     !polygon.slice(1).some(ring => inRing(longitude,latitude,ring));
 }
 
+export function withinBounds(point, bbox) {
+  const {longitude,latitude} = point;
+  return longitude >= bbox[0] && longitude <= bbox[2] && latitude >= bbox[1] && latitude <= bbox[3];
+}
+
 function matchingFeatures(point, features) {
   const {longitude,latitude} = point;
   return features.filter(feature => {
     const {type,coordinates} = feature.geometry;
-    if (feature.bbox && (longitude < feature.bbox[0] || longitude > feature.bbox[2] ||
-        latitude < feature.bbox[1] || latitude > feature.bbox[3])) return false;
+    if (feature.bbox && !withinBounds(point,feature.bbox)) return false;
     if (type === "Polygon") return inPolygon(longitude,latitude,coordinates);
     return type === "MultiPolygon" && coordinates.some(part => inPolygon(longitude,latitude,part));
   });
@@ -73,7 +79,7 @@ function matchDistrict(point, districts, registry) {
   const entry = registry.regions[region.code];
   const zone = entry?.zones.find(item => item.number === entry.districtZones?.[region.district] &&
     item.status !== "no_listed_districts");
-  if (!zone) return null;
+  if (!zone || entry.projectionChoiceNeedsEvidence || entry.excludedDistricts?.includes(region.district)) return null;
   const source = districts.metadata?.sources?.find(item => item.district === region.district);
   return {
     state:"matched",region,zoneOptions:[zone.title],sources:entry.sources || [],
@@ -81,10 +87,32 @@ function matchDistrict(point, districts, registry) {
   };
 }
 
-export function resolveMsk(point, boundaries, registry, districts = {features:[]}) {
+function matchMunicipality(point, municipalities, registry) {
+  const matches = matchingFeatures(point,municipalities.features);
+  if (matches.length !== 1 || nearAdministrativeEdge(point,matches[0],municipalEdgeMargin)) return null;
+  const region = matches[0].properties;
+  const entry = registry.regions[region.code];
+  if (!entry?.zones?.length) return {state:"missing-rules",region,zoneOptions:[]};
+  const zones = entry.zones.filter(item => item.status !== "no_listed_districts");
+  const districtZone = entry.districtZones?.[region.district];
+  const zone = zones.find(item => item.number === (districtZone ?? entry.allDistrictsZone));
+  const resolved = zone && !entry.projectionChoiceNeedsEvidence && !entry.excludedDistricts?.includes(region.district);
+  return {
+    state:resolved ? "matched" : "missing-zone",region,
+    zoneOptions:resolved ? [zone.title] : zones.map(item => item.title),sources:entry.sources || [],
+    districtSource:municipalities.metadata?.sourceUrl,
+    districtAttribution:"Справочные границы районов · © OpenStreetMap"
+  };
+}
+
+export function resolveMsk(point, boundaries, registry, districts = {features:[]}, municipalities = {features:[]}) {
   const district = matchDistrict(point,districts,registry);
   if (district) return district;
   const candidates = matchingFeatures(point,boundaries.features);
+  if (!candidates.some(feature => feature.properties.reviewRequired)) {
+    const municipality = matchMunicipality(point,municipalities,registry);
+    if (municipality) return municipality;
+  }
   if (candidates.length !== 1) {
     return {state:candidates.length ? "near-region-edge" : "missing-region",zoneOptions:[]};
   }

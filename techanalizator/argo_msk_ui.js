@@ -1,4 +1,5 @@
-import {parseCoordinates,resolveMsk} from "./argo_msk.js?v=2";
+import {parseCoordinates,resolveMsk,withinBounds} from "./argo_msk.js?v=3";
+import {localityShardNames,nearestLocality} from "./nearest_locality.js?v=3";
 
 const element = id => document.getElementById(id);
 const pointInput = element("msk-point");
@@ -6,9 +7,12 @@ const runButton = element("msk-run");
 const errorMessage = element("msk-error");
 const output = element("msk-result");
 const status = element("msk-action-status");
+const localityLabel = element("msk-locality");
 let last = null;
 let revision = 0;
 let loadingData;
+const areaPath = "./msk_area/";
+const areaCache = new Map();
 
 async function readJson(path) {
   const response = await fetch(new URL(path,import.meta.url));
@@ -19,7 +23,7 @@ async function readJson(path) {
 function loadData() {
   if (!loadingData) {
     loadingData = Promise.all([
-      readJson("./msk_boundaries.json"),readJson("./msk_zones.json?v=2"),
+      readJson("./msk_boundaries.json"),readJson("./msk_zones.json?v=3"),
       readJson("./msk_districts.json").catch(() => ({features:[]}))
     ])
       .catch(error => {loadingData = null; throw error;});
@@ -27,11 +31,45 @@ function loadData() {
   return loadingData;
 }
 
+function readArea(path) {
+  if (!areaCache.has(path)) {
+    areaCache.set(path,readJson(path).catch(() => {
+      areaCache.delete(path);
+      return null;
+    }));
+  }
+  return areaCache.get(path);
+}
+
+async function loadMunicipalities(point) {
+  const index = await readArea(areaPath + "index.json?v=3");
+  if (!index) return {features:[]};
+  const candidates = index.regions.filter(region => withinBounds(point,region.bbox));
+  const areas = await Promise.all(candidates.map(region => readArea(areaPath + region.regionCode + ".json?v=3")));
+  return {metadata:index.metadata,features:areas.flatMap(area => area?.features || [])};
+}
+
+async function showLocality(point, current) {
+  const index = await readArea("./msk_places/index.json?v=3");
+  if (!index || revision !== current) return;
+  const files = localityShardNames(point,index);
+  const shards = await Promise.all(files.map(file => readArea("./msk_places/" + file + "?v=3")));
+  if (revision !== current || shards.some(shard => !shard)) return;
+  const place = nearestLocality(point,{metadata:index.metadata,tiles:Object.assign({},...shards.map(shard => shard.tiles))});
+  if (!place) return;
+  const distance = place.distanceKm < 1 ? `${Math.round(place.distanceKm * 100) * 10} м` :
+    `${place.distanceKm.toLocaleString("ru",{maximumFractionDigits:1})} км`;
+  localityLabel.textContent = `Ближайший ориентир на карте — ${place.name}, около ${distance}.`;
+  localityLabel.hidden = false;
+  addSource(element("msk-sources"),place.sourceUrl,"Ориентир · GeoNames");
+}
+
 function hideResult() {
   revision++;
   last = null;
   output.hidden = true;
   errorMessage.hidden = true;
+  localityLabel.hidden = true;
   runButton.textContent = "Определить МСК";
   runButton.disabled = false;
   pointInput.removeAttribute("aria-invalid");
@@ -50,7 +88,7 @@ function sourceLinks(result, boundaries) {
   const row = element("msk-sources");
   row.replaceChildren();
   if (result.districtSource) {
-    addSource(row,result.districtSource,"Граница округа · © OpenStreetMap");
+    addSource(row,result.districtSource,result.districtAttribution || "Граница округа · © OpenStreetMap");
   } else if (boundaries.metadata?.source) {
     addSource(row,"https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/","Границы регионов");
   }
@@ -79,7 +117,13 @@ function headline(result) {
 }
 
 function explanation(result) {
-  const area = result.region ? [result.region.name,result.region.districtName].filter(Boolean).join(", ") + "." : "";
+  const region = result.region;
+  let district = region?.districtNameRu || region?.districtName;
+  if (region?.districtNameRu && / District$/i.test(region.districtName) && /(?:ский|ской)$/i.test(district)) {
+    district += " район";
+  }
+  const districtLabel = district && region.district ? `${district} (${region.district})` : district;
+  const area = region ? [region.name,districtLabel].filter(Boolean).join(", ") + "." : "";
   if (result.state === "matched") return area;
   if (result.state === "estimated") return area + " Зона подобрана по долготе. Для точного выбора сверьте её с МСК на выписке ЕГРН.";
   if (result.state === "near-region-edge") return area;
@@ -101,9 +145,9 @@ async function lookup() {
   runButton.disabled = true;
   runButton.textContent = "Определяю…";
   try {
-    const [boundaries,registry,districts] = await loadData();
+    const [[boundaries,registry,districts],municipalities] = await Promise.all([loadData(),loadMunicipalities(point)]);
     if (revision !== current) return;
-    const result = resolveMsk(point,boundaries,registry,districts);
+    const result = resolveMsk(point,boundaries,registry,districts,municipalities);
     last = point;
     element("msk-answer").textContent = headline(result);
     element("msk-explanation").textContent = explanation(result);
@@ -112,6 +156,7 @@ async function lookup() {
     status.textContent = "";
     sourceLinks(result,boundaries);
     output.hidden = false;
+    if (result.region) void showLocality(point,current).catch(() => {});
   } catch {
     if (revision === current) fail(null,"Не удалось загрузить справочник МСК. Повторите попытку.");
   } finally {

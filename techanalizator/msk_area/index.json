@@ -1,0 +1,837 @@
+{
+  "metadata": {
+    "sourceUrl": "https://www.geoboundaries.org/",
+    "attribution": "© OpenStreetMap contributors · geoBoundaries",
+    "attributionUrl": "https://www.openstreetmap.org/copyright",
+    "license": "ODbL-1.0",
+    "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "geometryKind": "municipal-boundary",
+    "sourceYear": 2017,
+    "sourceFeatureType": "ADM2 (Raion)",
+    "sourceBoundaryId": "RUS-ADM2-50074027",
+    "sourceDownloadUrl": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/9469f09592ced973a3448cf66b6100b741b64c0d/releaseData/gbOpen/RUS/ADM2/geoBoundaries-RUS-ADM2.geojson",
+    "sourceSha256": "74012237384e53061aa63b6e20b9be24f94facfe615b52bbe72e62a81fa68ff0",
+    "parentDownloadUrl": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/9469f09592ced973a3448cf66b6100b741b64c0d/releaseData/gbOpen/RUS/ADM1/geoBoundaries-RUS-ADM1_simplified.geojson",
+    "parentSha256": "47179a0b1f30097226bc057921e674d83a9ac9e2a44023e687351355cdb7fc1b",
+    "sourceQuality": "2017 administrative divisions based on OpenStreetMap. These boundaries are approximate for cadastral district identification.",
+    "simplificationToleranceMeters": 150,
+    "simplificationSharedEdges": false,
+    "coordinateReferenceSystem": "OGC:CRS84 (WGS 84, longitude/latitude)",
+    "citation": "Runfola, D. et al. (2020). doi:10.1371/journal.pone.0231866"
+  },
+  "regions": [
+    {
+      "regionCode": "01",
+      "bbox": [
+        38.684018,
+        43.760146,
+        40.777647,
+        45.21681
+      ],
+      "featureCount": 9,
+      "bytesGzip": 19312,
+      "validCoverage": true,
+      "matchedCount": 6,
+      "fileName": "01.json"
+    },
+    {
+      "regionCode": "02",
+      "bbox": [
+        53.157542,
+        51.569554,
+        60.001809,
+        56.534644
+      ],
+      "featureCount": 63,
+      "bytesGzip": 178246,
+      "validCoverage": true,
+      "matchedCount": 34,
+      "fileName": "02.json"
+    },
+    {
+      "regionCode": "03",
+      "bbox": [
+        98.630034,
+        49.969779,
+        116.921587,
+        57.24988
+      ],
+      "featureCount": 23,
+      "bytesGzip": 189131,
+      "validCoverage": true,
+      "matchedCount": 20,
+      "fileName": "03.json"
+    },
+    {
+      "regionCode": "04",
+      "bbox": [
+        83.932803,
+        49.071318,
+        89.86565,
+        52.660268
+      ],
+      "featureCount": 11,
+      "bytesGzip": 57695,
+      "validCoverage": true,
+      "matchedCount": 11,
+      "fileName": "04.json"
+    },
+    {
+      "regionCode": "05",
+      "bbox": [
+        45.103421,
+        41.185871,
+        48.592087,
+        44.991721
+      ],
+      "featureCount": 51,
+      "bytesGzip": 79546,
+      "validCoverage": true,
+      "matchedCount": 34,
+      "fileName": "05.json"
+    },
+    {
+      "regionCode": "06",
+      "bbox": [
+        44.478436,
+        42.61473,
+        45.247182,
+        43.614089
+      ],
+      "featureCount": 9,
+      "bytesGzip": 9283,
+      "validCoverage": true,
+      "matchedCount": 7,
+      "fileName": "06.json"
+    },
+    {
+      "regionCode": "07",
+      "bbox": [
+        42.397268,
+        42.889536,
+        44.475368,
+        44.020314
+      ],
+      "featureCount": 13,
+      "bytesGzip": 22953,
+      "validCoverage": true,
+      "matchedCount": 10,
+      "fileName": "07.json"
+    },
+    {
+      "regionCode": "09",
+      "bbox": [
+        40.675692,
+        43.186823,
+        42.681373,
+        44.497637
+      ],
+      "featureCount": 12,
+      "bytesGzip": 27634,
+      "validCoverage": true,
+      "matchedCount": 6,
+      "fileName": "09.json"
+    },
+    {
+      "regionCode": "10",
+      "bbox": [
+        29.305928,
+        60.679569,
+        37.946638,
+        66.667324
+      ],
+      "featureCount": 18,
+      "bytesGzip": 108695,
+      "validCoverage": true,
+      "matchedCount": 3,
+      "fileName": "10.json"
+    },
+    {
+      "regionCode": "12",
+      "bbox": [
+        45.62374,
+        55.829454,
+        50.202985,
+        57.342692
+      ],
+      "featureCount": 17,
+      "bytesGzip": 37292,
+      "validCoverage": true,
+      "matchedCount": 13,
+      "fileName": "12.json"
+    },
+    {
+      "regionCode": "15",
+      "bbox": [
+        43.398487,
+        42.546942,
+        44.960431,
+        43.835116
+      ],
+      "featureCount": 9,
+      "bytesGzip": 16250,
+      "validCoverage": true,
+      "matchedCount": 8,
+      "fileName": "15.json"
+    },
+    {
+      "regionCode": "16",
+      "bbox": [
+        47.237019,
+        53.974244,
+        54.265446,
+        56.678167
+      ],
+      "featureCount": 45,
+      "bytesGzip": 144497,
+      "validCoverage": true,
+      "matchedCount": 34,
+      "fileName": "16.json"
+    },
+    {
+      "regionCode": "20",
+      "bbox": [
+        44.833205,
+        42.478227,
+        46.658722,
+        44.008596
+      ],
+      "featureCount": 17,
+      "bytesGzip": 26611,
+      "validCoverage": true,
+      "matchedCount": 16,
+      "fileName": "20.json"
+    },
+    {
+      "regionCode": "21",
+      "bbox": [
+        45.911256,
+        54.627395,
+        48.420602,
+        56.328518
+      ],
+      "featureCount": 26,
+      "bytesGzip": 45640,
+      "validCoverage": true,
+      "matchedCount": 25,
+      "fileName": "21.json"
+    },
+    {
+      "regionCode": "22",
+      "bbox": [
+        77.889143,
+        50.639877,
+        87.168651,
+        54.45311
+      ],
+      "featureCount": 69,
+      "bytesGzip": 126008,
+      "validCoverage": true,
+      "matchedCount": 52,
+      "fileName": "22.json"
+    },
+    {
+      "regionCode": "23",
+      "bbox": [
+        36.590904,
+        43.384987,
+        41.74398,
+        46.88013
+      ],
+      "featureCount": 44,
+      "bytesGzip": 103676,
+      "validCoverage": true,
+      "matchedCount": 35,
+      "fileName": "23.json"
+    },
+    {
+      "regionCode": "26",
+      "bbox": [
+        40.846043,
+        43.658951,
+        45.715953,
+        46.236517
+      ],
+      "featureCount": 34,
+      "bytesGzip": 58820,
+      "validCoverage": true,
+      "matchedCount": 19,
+      "fileName": "26.json"
+    },
+    {
+      "regionCode": "29",
+      "bbox": [
+        35.502393,
+        60.635816,
+        69.0884,
+        81.858534
+      ],
+      "featureCount": 26,
+      "bytesGzip": 233426,
+      "validCoverage": true,
+      "matchedCount": 18,
+      "fileName": "29.json"
+    },
+    {
+      "regionCode": "30",
+      "bbox": [
+        44.960978,
+        45.429923,
+        49.326325,
+        48.863566
+      ],
+      "featureCount": 13,
+      "bytesGzip": 37952,
+      "validCoverage": true,
+      "matchedCount": 11,
+      "fileName": "30.json"
+    },
+    {
+      "regionCode": "33",
+      "bbox": [
+        38.268103,
+        55.10142,
+        42.976134,
+        56.812682
+      ],
+      "featureCount": 21,
+      "bytesGzip": 57410,
+      "validCoverage": true,
+      "matchedCount": 17,
+      "fileName": "33.json"
+    },
+    {
+      "regionCode": "34",
+      "bbox": [
+        41.168105,
+        47.443765,
+        47.43145,
+        51.247608
+      ],
+      "featureCount": 38,
+      "bytesGzip": 97338,
+      "validCoverage": true,
+      "matchedCount": 31,
+      "fileName": "34.json"
+    },
+    {
+      "regionCode": "35",
+      "bbox": [
+        34.719093,
+        58.477315,
+        47.152878,
+        61.614232
+      ],
+      "featureCount": 28,
+      "bytesGzip": 72545,
+      "validCoverage": true,
+      "matchedCount": 26,
+      "fileName": "35.json"
+    },
+    {
+      "regionCode": "36",
+      "bbox": [
+        38.137752,
+        49.55795,
+        42.947337,
+        52.10312
+      ],
+      "featureCount": 34,
+      "bytesGzip": 70143,
+      "validCoverage": true,
+      "matchedCount": 30,
+      "fileName": "36.json"
+    },
+    {
+      "regionCode": "37",
+      "bbox": [
+        39.374037,
+        56.352363,
+        43.324612,
+        57.740128
+      ],
+      "featureCount": 27,
+      "bytesGzip": 59495,
+      "validCoverage": true,
+      "matchedCount": 20,
+      "fileName": "37.json"
+    },
+    {
+      "regionCode": "38",
+      "bbox": [
+        95.647175,
+        51.129885,
+        119.139315,
+        64.321545
+      ],
+      "featureCount": 42,
+      "bytesGzip": 380402,
+      "validCoverage": true,
+      "matchedCount": 29,
+      "fileName": "38.json"
+    },
+    {
+      "regionCode": "39",
+      "bbox": [
+        19.639005,
+        54.318215,
+        22.885409,
+        55.2937
+      ],
+      "featureCount": 22,
+      "bytesGzip": 33149,
+      "validCoverage": true,
+      "matchedCount": 15,
+      "fileName": "39.json"
+    },
+    {
+      "regionCode": "40",
+      "bbox": [
+        33.441765,
+        53.276999,
+        37.27543,
+        55.35128
+      ],
+      "featureCount": 26,
+      "bytesGzip": 82161,
+      "validCoverage": true,
+      "matchedCount": 26,
+      "fileName": "40.json"
+    },
+    {
+      "regionCode": "42",
+      "bbox": [
+        84.447895,
+        52.162704,
+        89.402644,
+        56.83442
+      ],
+      "featureCount": 34,
+      "bytesGzip": 111522,
+      "validCoverage": true,
+      "matchedCount": 21,
+      "fileName": "42.json"
+    },
+    {
+      "regionCode": "43",
+      "bbox": [
+        46.263784,
+        56.060762,
+        53.931242,
+        61.067393
+      ],
+      "featureCount": 45,
+      "bytesGzip": 106605,
+      "validCoverage": true,
+      "matchedCount": 29,
+      "fileName": "43.json"
+    },
+    {
+      "regionCode": "44",
+      "bbox": [
+        40.390103,
+        57.272169,
+        47.639515,
+        59.623604
+      ],
+      "featureCount": 30,
+      "bytesGzip": 76878,
+      "validCoverage": true,
+      "matchedCount": 29,
+      "fileName": "44.json"
+    },
+    {
+      "regionCode": "45",
+      "bbox": [
+        61.966185,
+        54.187995,
+        68.722661,
+        56.842297
+      ],
+      "featureCount": 26,
+      "bytesGzip": 55202,
+      "validCoverage": true,
+      "matchedCount": 26,
+      "fileName": "45.json"
+    },
+    {
+      "regionCode": "46",
+      "bbox": [
+        34.080766,
+        50.901557,
+        38.51927,
+        52.44506
+      ],
+      "featureCount": 33,
+      "bytesGzip": 78624,
+      "validCoverage": true,
+      "matchedCount": 29,
+      "fileName": "46.json"
+    },
+    {
+      "regionCode": "47",
+      "bbox": [
+        26.896938,
+        58.417336,
+        35.695788,
+        61.329293
+      ],
+      "featureCount": 18,
+      "bytesGzip": 74075,
+      "validCoverage": true,
+      "matchedCount": 7,
+      "fileName": "47.json"
+    },
+    {
+      "regionCode": "48",
+      "bbox": [
+        37.721716,
+        51.887062,
+        40.764775,
+        53.586654
+      ],
+      "featureCount": 20,
+      "bytesGzip": 48863,
+      "validCoverage": true,
+      "matchedCount": 18,
+      "fileName": "48.json"
+    },
+    {
+      "regionCode": "50",
+      "bbox": [
+        35.148496,
+        54.255696,
+        40.205688,
+        56.958512
+      ],
+      "featureCount": 68,
+      "bytesGzip": 143457,
+      "validCoverage": true,
+      "matchedCount": 42,
+      "fileName": "50.json"
+    },
+    {
+      "regionCode": "51",
+      "bbox": [
+        28.415778,
+        66.056488,
+        41.39204,
+        69.953861
+      ],
+      "featureCount": 17,
+      "bytesGzip": 76359,
+      "validCoverage": true,
+      "matchedCount": 9,
+      "fileName": "51.json"
+    },
+    {
+      "regionCode": "52",
+      "bbox": [
+        41.776477,
+        54.462103,
+        47.771781,
+        58.091176
+      ],
+      "featureCount": 52,
+      "bytesGzip": 149561,
+      "validCoverage": true,
+      "matchedCount": 41,
+      "fileName": "52.json"
+    },
+    {
+      "regionCode": "53",
+      "bbox": [
+        29.618726,
+        56.909066,
+        36.228919,
+        59.432763
+      ],
+      "featureCount": 22,
+      "bytesGzip": 50028,
+      "validCoverage": true,
+      "matchedCount": 20,
+      "fileName": "53.json"
+    },
+    {
+      "regionCode": "54",
+      "bbox": [
+        75.08801,
+        53.29141,
+        85.115957,
+        57.237834
+      ],
+      "featureCount": 35,
+      "bytesGzip": 88688,
+      "validCoverage": true,
+      "matchedCount": 31,
+      "fileName": "54.json"
+    },
+    {
+      "regionCode": "55",
+      "bbox": [
+        70.358304,
+        53.435497,
+        76.303592,
+        58.575719
+      ],
+      "featureCount": 33,
+      "bytesGzip": 62210,
+      "validCoverage": true,
+      "matchedCount": 31,
+      "fileName": "55.json"
+    },
+    {
+      "regionCode": "56",
+      "bbox": [
+        50.768163,
+        50.494757,
+        61.689558,
+        54.365607
+      ],
+      "featureCount": 42,
+      "bytesGzip": 113473,
+      "validCoverage": true,
+      "matchedCount": 33,
+      "fileName": "56.json"
+    },
+    {
+      "regionCode": "58",
+      "bbox": [
+        42.08174,
+        52.291266,
+        46.981365,
+        54.03078
+      ],
+      "featureCount": 30,
+      "bytesGzip": 73292,
+      "validCoverage": true,
+      "matchedCount": 25,
+      "fileName": "58.json"
+    },
+    {
+      "regionCode": "59",
+      "bbox": [
+        51.771518,
+        56.103883,
+        59.482731,
+        61.663067
+      ],
+      "featureCount": 48,
+      "bytesGzip": 128421,
+      "validCoverage": true,
+      "matchedCount": 29,
+      "fileName": "59.json"
+    },
+    {
+      "regionCode": "60",
+      "bbox": [
+        27.317455,
+        55.588303,
+        31.51786,
+        59.021159
+      ],
+      "featureCount": 26,
+      "bytesGzip": 100324,
+      "validCoverage": true,
+      "matchedCount": 24,
+      "fileName": "60.json"
+    },
+    {
+      "regionCode": "61",
+      "bbox": [
+        38.220892,
+        45.951688,
+        44.324152,
+        50.214477
+      ],
+      "featureCount": 55,
+      "bytesGzip": 112914,
+      "validCoverage": true,
+      "matchedCount": 47,
+      "fileName": "61.json"
+    },
+    {
+      "regionCode": "62",
+      "bbox": [
+        38.665982,
+        53.30907,
+        42.692094,
+        55.366494
+      ],
+      "featureCount": 29,
+      "bytesGzip": 77896,
+      "validCoverage": true,
+      "matchedCount": 25,
+      "fileName": "62.json"
+    },
+    {
+      "regionCode": "63",
+      "bbox": [
+        47.930441,
+        51.773037,
+        52.568276,
+        54.677007
+      ],
+      "featureCount": 37,
+      "bytesGzip": 96513,
+      "validCoverage": true,
+      "matchedCount": 28,
+      "fileName": "63.json"
+    },
+    {
+      "regionCode": "64",
+      "bbox": [
+        42.503671,
+        49.801213,
+        50.83258,
+        52.819371
+      ],
+      "featureCount": 42,
+      "bytesGzip": 119438,
+      "validCoverage": true,
+      "matchedCount": 32,
+      "fileName": "64.json"
+    },
+    {
+      "regionCode": "65",
+      "bbox": [
+        141.210225,
+        43.360753,
+        156.513569,
+        54.42552
+      ],
+      "featureCount": 18,
+      "bytesGzip": 112562,
+      "validCoverage": true,
+      "matchedCount": 16,
+      "fileName": "65.json"
+    },
+    {
+      "regionCode": "66",
+      "bbox": [
+        57.229384,
+        56.053224,
+        66.184857,
+        61.946615
+      ],
+      "featureCount": 73,
+      "bytesGzip": 108601,
+      "validCoverage": true,
+      "matchedCount": 31,
+      "fileName": "66.json"
+    },
+    {
+      "regionCode": "67",
+      "bbox": [
+        30.75157,
+        53.408691,
+        35.395003,
+        56.067054
+      ],
+      "featureCount": 27,
+      "bytesGzip": 99413,
+      "validCoverage": true,
+      "matchedCount": 22,
+      "fileName": "67.json"
+    },
+    {
+      "regionCode": "68",
+      "bbox": [
+        39.915694,
+        51.588084,
+        43.248087,
+        53.822577
+      ],
+      "featureCount": 30,
+      "bytesGzip": 53158,
+      "validCoverage": true,
+      "matchedCount": 15,
+      "fileName": "68.json"
+    },
+    {
+      "regionCode": "69",
+      "bbox": [
+        30.728387,
+        55.632035,
+        38.326858,
+        58.863139
+      ],
+      "featureCount": 43,
+      "bytesGzip": 149321,
+      "validCoverage": true,
+      "matchedCount": 43,
+      "fileName": "69.json"
+    },
+    {
+      "regionCode": "70",
+      "bbox": [
+        75.056665,
+        55.605838,
+        89.379033,
+        61.035672
+      ],
+      "featureCount": 20,
+      "bytesGzip": 64141,
+      "validCoverage": true,
+      "matchedCount": 12,
+      "fileName": "70.json"
+    },
+    {
+      "regionCode": "71",
+      "bbox": [
+        35.898555,
+        52.946357,
+        38.951545,
+        54.851836
+      ],
+      "featureCount": 26,
+      "bytesGzip": 67573,
+      "validCoverage": true,
+      "matchedCount": 19,
+      "fileName": "71.json"
+    },
+    {
+      "regionCode": "73",
+      "bbox": [
+        45.797063,
+        52.532839,
+        50.242466,
+        54.891446
+      ],
+      "featureCount": 24,
+      "bytesGzip": 73215,
+      "validCoverage": true,
+      "matchedCount": 19,
+      "fileName": "73.json"
+    },
+    {
+      "regionCode": "76",
+      "bbox": [
+        37.327909,
+        56.534344,
+        41.193498,
+        58.956012
+      ],
+      "featureCount": 20,
+      "bytesGzip": 75436,
+      "validCoverage": true,
+      "matchedCount": 19,
+      "fileName": "76.json"
+    },
+    {
+      "regionCode": "86",
+      "bbox": [
+        59.203794,
+        58.579853,
+        85.976673,
+        65.717736
+      ],
+      "featureCount": 22,
+      "bytesGzip": 90419,
+      "validCoverage": true,
+      "matchedCount": 17,
+      "fileName": "86.json"
+    }
+  ],
+  "unassigned": []
+}
