@@ -123,6 +123,10 @@ jobs:
           tar -xzf techanalizator/nspd_pdfjs-6.5.438.tar.gz -C _site/techanalizator --no-same-owner --no-same-permissions \
             pdf_vendor/LICENSE pdf_vendor/pdf.min.mjs pdf_vendor/pdf.worker.min.mjs
           test -s _site/techanalizator/pdf_vendor/pdf.worker.min.mjs
+          install -m 0644 techanalizator/argo_msk.js techanalizator/argo_msk_ui.js techanalizator/msk_zones.json _site/techanalizator/
+          printf '%s  %s\n' 'd1a9abbb9e49e49d38e758d52c54eab090b6327bb2d37e5f2d76b811fd96d379' 'techanalizator/msk_boundaries.json.gz' | sha256sum -c -
+          gzip -dc techanalizator/msk_boundaries.json.gz > _site/techanalizator/msk_boundaries.json
+          test -s _site/techanalizator/msk_boundaries.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

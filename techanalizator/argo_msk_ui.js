@@ -1,0 +1,142 @@
+import {parseCoordinates,resolveMsk} from "./argo_msk.js";
+
+const element = id => document.getElementById(id);
+const pointInput = element("msk-point");
+const runButton = element("msk-run");
+const errorMessage = element("msk-error");
+const output = element("msk-result");
+const status = element("msk-action-status");
+let last = null;
+let revision = 0;
+let loadingData;
+
+async function readJson(path) {
+  const response = await fetch(new URL(path,import.meta.url));
+  if (!response.ok) throw new Error("Справочник МСК временно недоступен. Повторите попытку.");
+  return response.json();
+}
+
+function loadData() {
+  if (!loadingData) {
+    loadingData = Promise.all([readJson("./msk_boundaries.json"),readJson("./msk_zones.json")])
+      .catch(error => {loadingData = null; throw error;});
+  }
+  return loadingData;
+}
+
+function hideResult() {
+  revision++;
+  last = null;
+  output.hidden = true;
+  errorMessage.hidden = true;
+  runButton.textContent = "Определить МСК";
+  runButton.disabled = false;
+  pointInput.removeAttribute("aria-invalid");
+}
+
+function fail(input,message) {
+  if (input) {
+    input.setAttribute("aria-invalid","true");
+    input.focus();
+  }
+  errorMessage.textContent = message;
+  errorMessage.hidden = false;
+}
+
+function sourceLinks(sources, boundaries) {
+  const row = element("msk-sources");
+  row.replaceChildren();
+  if (boundaries.metadata?.source) {
+    addSource(row,"https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/","Границы регионов");
+  }
+  for (const [index,source] of (sources || []).slice(0,2).entries()) {
+    const url = typeof source === "string" ? source : source.url;
+    addSource(row,url,index ? "Документ по региону" : "Справочник МСК");
+  }
+}
+
+function addSource(row,url,label) {
+  if (typeof url !== "string" || !/^https:\/\//.test(url)) return;
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = label;
+  row.append(link);
+}
+
+function headline(result) {
+  if (result.state === "matched") return result.zoneOptions[0];
+  if (result.state === "estimated") return result.zoneOptions[0] + " (ориентир)";
+  if (result.state === "missing-zone" || result.state === "missing-rules") return "Зона требует сверки";
+  if (result.state === "near-region-edge") return "Точка рядом с границей региона";
+  return "Регион по точке не определён";
+}
+
+function explanation(result) {
+  const area = result.region ? result.region.name + ". " : "";
+  if (result.state === "matched") return area;
+  if (result.state === "estimated") return area + "Зона подобрана по долготе. Для точного выбора сверьте её с МСК на выписке ЕГРН.";
+  if (result.state === "near-region-edge") return area;
+  if (result.state === "missing-zone") return area + (result.zoneOptions.length ? "Возможные зоны: " + result.zoneOptions.join(", ") + "." : "");
+  if (result.state === "missing-rules") return area + "Для этой территории правил выбора зоны пока нет.";
+  return "Проверьте порядок координат.";
+}
+
+async function lookup() {
+  hideResult();
+  let point;
+  try {
+    point = parseCoordinates(pointInput.value);
+  } catch (error) {
+    fail(pointInput,error.message);
+    return;
+  }
+  const current = revision;
+  runButton.disabled = true;
+  runButton.textContent = "Определяю…";
+  try {
+    const [boundaries,registry] = await loadData();
+    if (revision !== current) return;
+    const result = resolveMsk(point,boundaries,registry);
+    last = point;
+    element("msk-answer").textContent = headline(result);
+    element("msk-explanation").textContent = explanation(result);
+    element("msk-argo-line").textContent = point.clipboard;
+    element("msk-argo-instruction").hidden = !["matched","estimated"].includes(result.state);
+    status.textContent = "";
+    sourceLinks(result.sources,boundaries);
+    output.hidden = false;
+  } catch {
+    if (revision === current) fail(null,"Не удалось загрузить справочник МСК. Повторите попытку.");
+  } finally {
+    if (revision === current) {
+      runButton.textContent = "Определить МСК";
+      runButton.disabled = false;
+    }
+  }
+}
+
+runButton.addEventListener("click",lookup);
+pointInput.addEventListener("input",hideResult);
+pointInput.addEventListener("keydown",event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    lookup();
+  }
+});
+element("case-form").addEventListener("reset",hideResult);
+element("msk-copy").addEventListener("click",async () => {
+  if (!last) return;
+  try {
+    await navigator.clipboard.writeText(last.clipboard);
+    status.textContent = "Координаты скопированы.";
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(element("msk-argo-line"));
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    status.textContent = "Строка выделена. Нажмите Ctrl+C.";
+  }
+});

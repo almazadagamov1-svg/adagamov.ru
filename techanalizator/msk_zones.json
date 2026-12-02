@@ -1,0 +1,525 @@
+{
+  "schema": "argo_msk_v1",
+  "checkedAt": "2026-12-02",
+  "regions": {
+    "10": {
+      "name": "Республика Карелия",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-10.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-10 зона 1, 6 градусная",
+          "nominalLongitude": [
+            29.03333333333,
+            35.03333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-10 зона 2, 6 градусная",
+          "nominalLongitude": [
+            35.03333333333,
+            41.03333333333
+          ],
+          "status": "assigned"
+        }
+      ]
+    },
+    "12": {
+      "name": "Республика Марий Эл",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-12.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-12 зона 1",
+          "nominalLongitude": [
+            46.05,
+            49.05
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-12 зона 2",
+          "nominalLongitude": [
+            49.05,
+            52.05
+          ],
+          "status": "assigned"
+        }
+      ]
+    },
+    "16": {
+      "name": "Республика Татарстан",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-16.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-16 зона 1",
+          "nominalLongitude": [
+            47.53333333333,
+            50.53333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-16 зона 2",
+          "nominalLongitude": [
+            50.53333333333,
+            53.53333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 3,
+          "title": "МСК-16 зона 3",
+          "nominalLongitude": [
+            53.53333333333,
+            56.53333333333
+          ],
+          "status": "assigned"
+        }
+      ]
+    },
+    "23": {
+      "name": "Краснодарский край",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-23.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-23 зона 1",
+          "nominalLongitude": [
+            36.48333333333,
+            39.48333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-23 зона 2",
+          "nominalLongitude": [
+            39.48333333333,
+            42.48333333333
+          ],
+          "status": "assigned"
+        }
+      ]
+    },
+    "33": {
+      "name": "Владимирская область",
+      "allowLongitudeSuggestion": false,
+      "projectionChoiceNeedsEvidence": true,
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-33.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        },
+        {
+          "url": "https://base.garant.ru/19416371/53f89421bbdaf741eb2d1ecc4ddb4c33/",
+          "description": "Положение о местной системе координат Владимирской области (постановление № 876)"
+        },
+        {
+          "url": "https://vladimir-city.ru/upload/iblock/bc4/xlxs0p5x00gw0e6cq56hcn2b2jzmc3m0/%D0%9A%D0%9F%D0%A2%D0%90%2033%2022%20011061.pdf#page=136",
+          "description": "ККР, опубликованные администрацией Владимира, МСК‑33 зона 1"
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-33 зона 1",
+          "nominalLongitude": [
+            37.05,
+            40.05
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-33 зона 2",
+          "nominalLongitude": [
+            40.05,
+            43.05
+          ],
+          "status": "no_listed_districts"
+        }
+      ]
+    },
+    "48": {
+      "name": "Липецкая область",
+      "allDistrictsZone": 1,
+      "allDistrictsZoneScope": "all_named_districts_in_source",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-48.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        },
+        {
+          "url": "https://opac.lib48.ru/images/newspapers/lipgazeta-ofits-otdel/2024/HTML/2707/",
+          "description": "Официально опубликованные ПЗЗ Плехановского сельсовета Грязинского района, МСК‑48 зона 1"
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-48 зона 1",
+          "nominalLongitude": [
+            36.98333333333,
+            39.98333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-48 зона 2",
+          "nominalLongitude": [
+            39.98333333333,
+            42.98333333333
+          ],
+          "status": "no_listed_districts"
+        }
+      ]
+    },
+    "50": {
+      "name": "Московская область",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-50.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-50 зона 1",
+          "nominalLongitude": [
+            33.98333333333,
+            36.98333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-50 зона 2",
+          "nominalLongitude": [
+            36.98333333333,
+            39.98333333333
+          ],
+          "status": "assigned"
+        }
+      ]
+    },
+    "60": {
+      "name": "Псковская область",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-60.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-60 зона 1",
+          "nominalLongitude": [
+            26.45,
+            29.45
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-60 зона 2",
+          "nominalLongitude": [
+            29.45,
+            32.45
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 3,
+          "title": "МСК-60 зона 3",
+          "nominalLongitude": [
+            32.45,
+            35.45
+          ],
+          "status": "no_listed_districts"
+        }
+      ]
+    },
+    "73": {
+      "name": "Ульяновская область",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-73.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-73 зона 1",
+          "nominalLongitude": [
+            44.55,
+            47.55
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-73 зона 2",
+          "nominalLongitude": [
+            47.55,
+            50.55
+          ],
+          "status": "assigned"
+        }
+      ]
+    },
+    "03": {
+      "name": "Республика Бурятия",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-03.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-03 зона 1",
+          "nominalLongitude": [
+            98.53333333333,
+            101.53333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-03 зона 2",
+          "nominalLongitude": [
+            101.53333333333,
+            104.53333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 3,
+          "title": "МСК-03 зона 3",
+          "nominalLongitude": [
+            104.53333333333,
+            107.53333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 4,
+          "title": "МСК-03 зона 4",
+          "nominalLongitude": [
+            107.53333333333,
+            110.53333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 5,
+          "title": "МСК-03 зона 5",
+          "nominalLongitude": [
+            110.53333333333,
+            113.53333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 6,
+          "title": "МСК-03 зона 6",
+          "nominalLongitude": [
+            113.53333333333,
+            116.53333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 7,
+          "title": "МСК-03 зона 7",
+          "nominalLongitude": [
+            116.53333333333,
+            119.53333333333
+          ],
+          "status": "no_listed_districts"
+        }
+      ]
+    },
+    "34": {
+      "name": "Волгоградская область",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-34.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        },
+        {
+          "url": "https://base.garant.ru/415186133/1200328e1f3820fe59bbcbcc1d4380e3/",
+          "description": "ПЗЗ Михайловки, решение от 28.10.2026 № 422, МСК‑34 зона 1."
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-34 зона 1",
+          "nominalLongitude": [
+            41.55,
+            44.55
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-34 зона 2",
+          "nominalLongitude": [
+            44.55,
+            47.55
+          ],
+          "status": "assigned"
+        }
+      ]
+    },
+    "36": {
+      "name": "Воронежская область",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-36.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        },
+        {
+          "url": "https://uga.voronezh-city.ru/files/GP/20.08.2025/20.08.2025.pdf#page=568",
+          "description": "Генплан Воронежа, координаты границ в МСК‑36 зона 1."
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-36 зона 1",
+          "nominalLongitude": [
+            36.98333333333,
+            39.98333333333
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-36 зона 2",
+          "nominalLongitude": [
+            39.98333333333,
+            42.98333333333
+          ],
+          "status": "assigned"
+        }
+      ]
+    },
+    "43": {
+      "name": "Кировская область",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-43.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        },
+        {
+          "url": "https://base.garant.ru/414776223/",
+          "description": "Постановление администрации Кирова от 18.08.2026 № 4440‑п, район 43:40, МСК‑43 зона 2."
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-43 зона 1",
+          "nominalLongitude": [
+            46.05,
+            49.05
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-43 зона 2",
+          "nominalLongitude": [
+            49.05,
+            52.05
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 3,
+          "title": "МСК-43 зона 3",
+          "nominalLongitude": [
+            52.05,
+            55.05
+          ],
+          "status": "assigned"
+        }
+      ]
+    },
+    "52": {
+      "name": "Нижегородская область",
+      "sources": [
+        {
+          "url": "https://terraingis.ru/msk-52.html",
+          "description": "Справочник параметров и распределение кадастровых районов по зонам"
+        },
+        {
+          "url": "https://base.garant.ru/415009390/53f89421bbdaf741eb2d1ecc4ddb4c33/",
+          "description": "Приказ министерства Нижегородской области от 22.09.2026 № 04-01-02/178, Уренский округ, МСК‑52 зона 2."
+        }
+      ],
+      "zones": [
+        {
+          "number": 1,
+          "title": "МСК-52 зона 1",
+          "nominalLongitude": [
+            40.05,
+            43.05
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 2,
+          "title": "МСК-52 зона 2",
+          "nominalLongitude": [
+            43.05,
+            46.05
+          ],
+          "status": "assigned"
+        },
+        {
+          "number": 3,
+          "title": "МСК-52 зона 3",
+          "nominalLongitude": [
+            46.05,
+            49.05
+          ],
+          "status": "assigned"
+        }
+      ]
+    }
+  }
+}

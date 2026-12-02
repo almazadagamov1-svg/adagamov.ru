@@ -1,0 +1,96 @@
+const degree = "[+-]?(?:\\d{1,3}(?:[.,]\\d{1,12})?)";
+const separated = new RegExp("^\\s*(" + degree + ")\\s*(?:;|\\s+)\\s*(" + degree + ")\\s*$");
+const commaSeparated = /^\s*([+-]?\d{1,3}(?:\.\d{1,12})?)\s*,\s*([+-]?\d{1,3}(?:\.\d{1,12})?)\s*$/;
+const zoneEdgeMargin = 0.02;
+const regionalEdgeMargin = 0.025;
+
+export function parseCoordinates(text) {
+  const match = text.trim().match(separated) || text.trim().match(commaSeparated);
+  if (!match) throw new Error("Введите одну пару координат, например 52.502540, 39.913145.");
+  const latitude = Number(match[1].replace(",","."));
+  const longitude = Number(match[2].replace(",","."));
+  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+    throw new Error("Проверьте порядок и диапазон чисел: сначала широта от −90 до 90, затем долгота от −180 до 180.");
+  }
+  return {latitude,longitude,clipboard:match[1].replace(",",".") + " " + match[2].replace(",",".")};
+}
+
+function inRing(x,y,ring) {
+  let inside = false;
+  for (let i=0,j=ring.length-1;i<ring.length;j=i++) {
+    const [xi,yi] = ring[i];
+    const [xj,yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < (xj-xi)*(y-yi)/(yj-yi)+xi) inside = !inside;
+  }
+  return inside;
+}
+
+function inPolygon(longitude,latitude,polygon) {
+  return polygon.length > 0 && inRing(longitude,latitude,polygon[0]) &&
+    !polygon.slice(1).some(ring => inRing(longitude,latitude,ring));
+}
+
+function matchingFeatures(point, features) {
+  const {longitude,latitude} = point;
+  return features.filter(feature => {
+    const {type,coordinates} = feature.geometry;
+    if (feature.bbox && (longitude < feature.bbox[0] || longitude > feature.bbox[2] ||
+        latitude < feature.bbox[1] || latitude > feature.bbox[3])) return false;
+    if (type === "Polygon") return inPolygon(longitude,latitude,coordinates);
+    return type === "MultiPolygon" && coordinates.some(part => inPolygon(longitude,latitude,part));
+  });
+}
+
+export function findRegions(point, features) {
+  return matchingFeatures(point,features).map(feature => feature.properties);
+}
+
+function nearAdministrativeEdge(point, feature) {
+  const {type,coordinates} = feature.geometry;
+  const polygons = type === "Polygon" ? [coordinates] : coordinates;
+  const longitudeScale = Math.cos(point.latitude * Math.PI / 180);
+  return polygons.some(polygon => polygon.some(ring => {
+    for (let i=1;i<ring.length;i++) {
+      const ax = (ring[i-1][0] - point.longitude) * longitudeScale;
+      const ay = ring[i-1][1] - point.latitude;
+      const bx = (ring[i][0] - point.longitude) * longitudeScale;
+      const by = ring[i][1] - point.latitude;
+      const dx = bx - ax;
+      const dy = by - ay;
+      const length = dx * dx + dy * dy;
+      const t = length ? Math.max(0,Math.min(1,-(ax * dx + ay * dy)/length)) : 0;
+      if (Math.hypot(ax+t*dx,ay+t*dy) <= regionalEdgeMargin) return true;
+    }
+    return false;
+  }));
+}
+
+export function resolveMsk(point, boundaries, registry) {
+  const candidates = matchingFeatures(point,boundaries.features);
+  if (candidates.length !== 1) {
+    return {state:candidates.length ? "near-region-edge" : "missing-region",zoneOptions:[]};
+  }
+  const region = candidates[0].properties;
+  if (nearAdministrativeEdge(point,candidates[0])) {
+    return {state:"near-region-edge",region,zoneOptions:[]};
+  }
+  const entry = registry.regions[region.code];
+  if (!entry?.zones?.length || region.reviewRequired) {
+    return {state:"missing-rules",region,zoneOptions:[]};
+  }
+  const zones = entry.zones.filter(item => item.status !== "no_listed_districts");
+  const actual = zones.find(item => item.number === entry.allDistrictsZone);
+  const sources = entry.sources || [];
+  if (actual && !entry.projectionChoiceNeedsEvidence) {
+    return {state:"matched",region,zoneOptions:[actual.title],sources};
+  }
+  if (entry.allowLongitudeSuggestion === false || entry.projectionChoiceNeedsEvidence) {
+    return {state:"missing-zone",region,zoneOptions:zones.map(item => item.title),sources};
+  }
+  const nearby = zones.filter(({nominalLongitude}) => nominalLongitude?.length === 2 &&
+    point.longitude >= nominalLongitude[0] - zoneEdgeMargin && point.longitude <= nominalLongitude[1] + zoneEdgeMargin);
+  if (nearby.length === 1) {
+    return {state:"estimated",region,zoneOptions:[nearby[0].title],sources};
+  }
+  return {state:"missing-zone",region,zoneOptions:(nearby.length ? nearby : zones).map(item => item.title),sources};
+}

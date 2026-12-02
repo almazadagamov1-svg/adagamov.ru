@@ -61,6 +61,16 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#ac3127}
 .record-head{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:11px}
 .record-head h3{margin:0}
 .inline-link{font-size:.86rem}
+.msk-lookup{padding:15px 16px;margin:0 0 23px;border:1px solid #c6d4df;background:#f7fafc}
+.msk-lookup h3{margin:0 0 10px}
+.msk-input-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.msk-result{margin:14px 0 0;border-top:1px solid var(--rule);padding-top:12px}
+.msk-result strong{display:block;line-height:1.35}
+.msk-result p{margin:5px 0}
+.msk-result .tools{justify-content:flex-start;margin-top:8px}
+.msk-output{display:inline-block;font-size:.87rem;user-select:all;overflow-wrap:anywhere}
+.msk-sources{display:flex;flex-wrap:wrap;gap:3px 12px}
+@media(max-width:440px){.msk-input-line{grid-template-columns:1fr}.msk-input-line .btn{justify-self:start}}
 .pdf-upload{align-items:flex-start}
 .pdf-upload .btn{width:auto}
 .nspd-report{margin:0 0 24px;border:1px solid #c6d4df;background:#f7fafc}
@@ -145,6 +155,26 @@ footer p{margin:0}
       <section class="stage" data-panel="0" aria-labelledby="heading-object">
         <h2 id="heading-object" tabindex="-1">Исходные данные</h2>
         <p class="lead">Возьмите место, задачу клиента и контур из ТЗ МОПа.</p>
+        <section class="msk-lookup" id="msk-lookup" aria-labelledby="msk-heading">
+          <h3 id="msk-heading">МСК для АРГО</h3>
+          <div class="msk-input-line">
+            <label class="field">Координаты WGS‑84<input id="msk-point" type="text" maxlength="80" autocomplete="off" placeholder="52.502540, 39.913145" aria-describedby="msk-point-hint"></label>
+            <button type="button" class="btn primary" id="msk-run">Определить МСК</button>
+          </div>
+          <p class="hint" id="msk-point-hint">Укажите широту, затем долготу.</p>
+          <p class="error" id="msk-error" role="alert" hidden></p>
+          <div class="msk-result" id="msk-result" hidden>
+            <strong id="msk-answer" role="status"></strong>
+            <p class="hint" id="msk-explanation"></p>
+            <p><code class="msk-output" id="msk-argo-line"></code></p>
+            <p class="hint" id="msk-argo-instruction">В АРГО выберите «Файл» → «Импорт координат» и включите преобразование из WGS‑84. Затем выберите МСК из подсказки.</p>
+            <div class="tools">
+              <button type="button" class="btn" id="msk-copy">Скопировать строку для АРГО</button>
+            </div>
+            <p class="hint" id="msk-action-status" role="status"></p>
+            <p class="hint msk-sources" id="msk-sources"></p>
+          </div>
+        </section>
         <div class="field-grid">
           <label class="field">Водный объект<input id="water" required maxlength="180" placeholder="Река, озеро или водохранилище"></label>
           <label class="field">Регион<input id="region" required maxlength="180" placeholder="Субъект РФ"></label>
@@ -947,6 +977,7 @@ $("load-example").addEventListener("click",() => {clearNspd();showingExample=tru
 $("clear-form").addEventListener("click",() => {clearNspd();showingExample=false;fill({});show(0);});
 $("case-form").addEventListener("submit",event => event.preventDefault());
 $("case-form").addEventListener("input",event => {
+  if (event.target.closest("#msk-lookup")) return;
   showingExample = false;
   event.target.removeAttribute("aria-invalid");
   refresh();
@@ -957,5 +988,6 @@ $("case-form").addEventListener("input",event => {
 });
 fill(example);
 </script>
+<script type="module" src="./argo_msk_ui.js"></script>
 </body>
 </html>
