@@ -93,19 +93,19 @@ def search_rows(site, declared, tiles, memberships, unresolved):
     return records
 
 
-def concordance(site):
+def concordance(site, *, source_date='2026-11-19', source_sha=SOURCE_SHA, records=51393):
     gvr = site / 'data/gvr'
     assert {p.name for p in gvr.iterdir()} == {'manifest.json', 'map', 'tiles', 'unresolved-regions'}
     source = read(gvr/'manifest.json')
     map_ = read(gvr/'map/manifest.json')
-    assert source['sourceDate'] == map_['sourceDate'] == '2026-11-19'
-    assert source['sourceSha256'] == map_['sourceSha256'] == SOURCE_SHA
+    assert source['sourceDate'] == map_['sourceDate'] == source_date
+    assert source['sourceSha256'] == map_['sourceSha256'] == source_sha
     tiles, memberships = tile_rows(site, source['tiles'])
     unresolved, _ = tile_rows(site, source['textShards'])
     assert not tiles.keys() & unresolved.keys()
     assert len(tiles) == source['recordsWithCoordinates'] == map_['counts']['pass']
     assert len(unresolved) == source['recordsWithoutCoordinates'] == map_['counts']['hints']
-    assert len(tiles) + len(unresolved) == source['records'] == map_['counts']['records'] == 51393
+    assert len(tiles) + len(unresolved) == source['records'] == map_['counts']['records'] == records
     file = map_['files']['hints']
     hints = read(public_file(site, file['file']), file)
     assert hints['spatialClaim'] is False
@@ -124,7 +124,7 @@ def concordance(site):
             legacy = dict(index['records'])
             assert len(legacy) == len(index['records']) and legacy.keys() <= tiles.keys()
         else:
-            assert index['sourceSha256'] == SOURCE_SHA
+            assert index['sourceSha256'] == source_sha
             assert index['schema'] == 4 and index['counts'] == map_['counts']['inference']
             assert map_['displayReconstruction']['sourceGeometryChanged'] is False
             assert all(map_['displayReconstruction'][k] == index[k] for k in (

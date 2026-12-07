@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "archive": {
+    "sha256": "61087ab58f9a42766bedfb063168a5cf3441ee9263bc38b9523b0a60b0381aa0",
+    "bytes": 30086591
+  },
+  "release": {
+    "schema": 1,
+    "releaseId": "6b6084623ec8d001",
+    "gvrSourceDate": "2026-11-26",
+    "gvrSourceSha256": "df5994a464db6235a826a7e6e39feadd7996eba023e8c0fe19297cd2a83c5ea2",
+    "torgiSnapshotDate": "2026-10-01"
+  },
+  "counts": {
+    "sourceRecords": 51518,
+    "records": 51517,
+    "duplicatesSuppressed": 1,
+    "pass": 48007,
+    "hints": 3510,
+    "regions": 89
+  },
+  "sourceQuality": {
+    "invalidInn": 175,
+    "missingPlace": 819,
+    "missingWaterObject": 9,
+    "duplicateRows": 1
+  },
+  "protectedData": {
+    "files": 77,
+    "sha256": "7e943d90311b3ef32fcc9200e3a619c916c2cd943df905529eefaaac25455369"
+  }
+}

@@ -9,6 +9,13 @@ m=json.loads((ROOT/'manifest.json').read_text())
 sha=lambda raw:hashlib.sha256(raw).hexdigest()
 archive_sha=sha(BASE.read_bytes())
 
+snapshot_manifest=ROOT/'gvr-snapshot.json'
+if snapshot_manifest.is_file() and json.loads(snapshot_manifest.read_bytes())['archive']['sha256']==archive_sha:
+ from gvr_snapshot import verify_for_pages
+ snapshot=verify_for_pages(SITE,BASE,snapshot_manifest)
+ print('Verified GVR snapshot',snapshot['release']['releaseId'],snapshot['counts']['records'],'records')
+ sys.exit(0)
+
 city_manifest=ROOT/'city-source-full-site.json'
 if city_manifest.is_file() and json.loads(city_manifest.read_bytes())['archive']['sha256']==archive_sha:
  from city_source import verify_for_pages
