@@ -141,6 +141,19 @@ jobs:
               gzip -dc "$archive" > "_site/techanalizator/$dataset/$filename"
             done
           done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify GVR selection in Chrome
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          # Run only for this historical UI overlay, not unrelated source releases.
+          if [ "$(cat release/pages-release.sha256)" != "61087ab58f9a42766bedfb063168a5cf3441ee9263bc38b9523b0a60b0381aa0" ]; then exit 0; fi
+          node --version
+          command -v google-chrome
+          node geometry-release/ui-2026-12-10/browser-check.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
