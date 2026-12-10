@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const profile = await mkdtemp(join(tmpdir(), "gvr-chrome-"));
+const downloads = join(profile, "downloads");
+const site = "http://127.0.0.1:8765";
 const server = spawn("python3", ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "_site"], {stdio:"ignore"});
 const chrome = spawn(process.env.CHROME_BIN || "google-chrome", ["--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-extensions", "--disable-background-networking", "--no-first-run", "--remote-debugging-port=9222", "--user-data-dir="+profile, "--window-size=1440,900", "about:blank"], {stdio:"ignore"});
 let socket, chromeError, nextId=0;
@@ -51,9 +53,10 @@ try{
     if(msg.error)task.reject(Error(msg.error.message));else task.resolve(msg.result);
   });
   await send("Page.enable");
+  await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
   await send("Emulation.setDeviceMetricsOverride",{width:1440,height:900,deviceScaleFactor:1,mobile:false});
-  await until(async()=>{const r=await fetch("http://127.0.0.1:8765/release.json");return r.ok;},10000,"local static site");
-  await send("Page.navigate",{url:"http://127.0.0.1:8765/karta-gvr/"});
+  await until(async()=>{const r=await fetch(`${site}/release.json`);return r.ok;},10000,"local static site");
+  await send("Page.navigate",{url:`${site}/karta-gvr/`});
   await until(()=>evaluate("Boolean(document.querySelector('.leaflet-container .leaflet-map-pane')) && Boolean(document.querySelector('.explorer-search-box input'))"),45000,"GVR map hydration");
   await until(()=>evaluate("Boolean(document.querySelector('.explorer-top-stats b')?.textContent.replace(/[^0-9]/g,'').includes('51518'))"),30000,"current GVR overview");
   const legend=await evaluate("document.querySelector('.explorer-map-legend').textContent");
@@ -87,8 +90,38 @@ try{
   assert.match(result.text,/Координаты из ГВР/iu);
   assert.match(result.text,/115 исходных точек/);
   assert.match(result.text,/Срок до\s+30\.11\.2033/);
-  assert.equal(result.kmlDisabled,true);
-  console.log("BROWSER VERIFIED: ordinary map selection, standard record card, source date in technical details, guarded KML and no old-extract badge");
+  assert.equal(result.kmlDisabled, false);
+  const position = await evaluate(`(() => {
+    const button = document.querySelector(".explorer-record-card .record-kml-export button");
+    button.scrollIntoView({ block: "center" });
+    const bounds = button.getBoundingClientRect();
+    return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+  })()`);
+  await click(position.x, position.y);
+  const file = await until(async () => {
+    const names = await readdir(downloads);
+    if (names.some(name => name.endsWith(".crdownload"))) return false;
+    return names.find(name => name.endsWith(".kml"));
+  }, 15000, "KML file downloaded by Chrome");
+  const content = await readFile(join(downloads, file), "utf8");
+  const response = await fetch(site + "/data/archives/kazan-vodokanal-2026-10-22.json");
+  assert.ok(response.ok);
+  const archive = await response.json();
+  const recordId = "gvr-a-63ce6b670b9f3f21faab233e";
+  const record = archive.records.find(entry => entry.id === recordId);
+  assert.ok(record);
+  const sourceShape = record.shapes.find(shape => !shape.calculated && shape.type === "multi_point");
+  assert.ok(sourceShape);
+  const expected = sourceShape.coordinates.map(([lon, lat]) => [lon, lat, 0]);
+  const points = [...content.matchAll(/<Point><coordinates>([^<]+)<\/coordinates><\/Point>/gu)]
+    .map(match => match[1].split(",").map(Number));
+  assert.equal(expected.length, 115);
+  assert.deepEqual(points, expected);
+  assert.doesNotMatch(content, /<(?:Polygon|LineString|LinearRing)(?:\s|>)/u);
+  assert.match(content, /<SimpleData name="source_date">2026-10-22<\/SimpleData>/u);
+  assert.ok(content.includes(`<SimpleData name="record_id">${recordId}</SimpleData>`));
+  assert.ok(file.endsWith(recordId + ".kml"));
+  console.log("BROWSER VERIFIED: downloaded all 115 original points in source order");
 }catch(error){
   if(socket?.readyState===WebSocket.OPEN){
     const state=await evaluate("(function(){return {map:!!document.querySelector('.leaflet-map-pane'),historical:!!document.querySelector('.leaflet-historical-source-geometry-pane canvas'),card:document.querySelector('.record-card-head')?.textContent,hitCount:document.querySelectorAll('.hit-inspector-row').length,layer:document.querySelector('.explorer-load-state')?.textContent,legend:document.querySelector('.explorer-map-legend')?.textContent};})()").catch(()=>null);
