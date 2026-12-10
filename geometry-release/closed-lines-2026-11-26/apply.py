@@ -269,4 +269,13 @@ def apply(site, batch_path, *, expected_count=1000):
 
 
 if __name__ == "__main__":
-    apply(Path(sys.argv[1]), ROOT / "corrections.json")
+    site = Path(sys.argv[1])
+    first_batch = ROOT / "corrections.json"
+    second_batch = ROOT / "corrections-round2.json"
+    index = load(site / "data/gvr/map/manifest.json")
+    active = index.get("displayReconstruction", {}).get(REVIEW_KEY, {})
+    if active.get("round") != 2:
+        apply(site, first_batch)
+    if second_batch.is_file():
+        from round2 import apply_round2
+        apply_round2(site, first_batch, second_batch)
