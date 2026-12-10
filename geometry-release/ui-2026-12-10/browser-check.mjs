@@ -55,6 +55,7 @@ try{
   await until(async()=>{const r=await fetch("http://127.0.0.1:8765/release.json");return r.ok;},10000,"local static site");
   await send("Page.navigate",{url:"http://127.0.0.1:8765/karta-gvr/"});
   await until(()=>evaluate("Boolean(document.querySelector('.leaflet-container .leaflet-map-pane')) && Boolean(document.querySelector('.explorer-search-box input'))"),45000,"GVR map hydration");
+  await until(()=>evaluate("Boolean(document.querySelector('.explorer-top-stats b')?.textContent.replace(/[^0-9]/g,'').includes('51518'))"),30000,"current GVR overview");
   const legend=await evaluate("document.querySelector('.explorer-map-legend').textContent");
   assert.ok(!legend.includes("Водоканал")&&!legend.includes("Торги"),legend);
   assert.match(legend,/Координаты|координаты/);
@@ -84,6 +85,12 @@ try{
   assert.match(result.text,/сверка с ГВР/);
   assert.equal(result.kmlDisabled,true);
   console.log("BROWSER VERIFIED: ordinary map selection, standard record card, source date, historical export guard, no holder-specific legend");
+}catch(error){
+  if(socket?.readyState===WebSocket.OPEN){
+    const state=await evaluate("(function(){return {map:!!document.querySelector('.leaflet-map-pane'),historical:!!document.querySelector('.leaflet-historical-source-geometry-pane canvas'),card:document.querySelector('.record-card-head')?.textContent,hitCount:document.querySelectorAll('.hit-inspector-row').length,layer:document.querySelector('.explorer-load-state')?.textContent,legend:document.querySelector('.explorer-map-legend')?.textContent};})()").catch(()=>null);
+    console.log("BROWSER DEBUG",JSON.stringify(state));
+  }
+  throw error;
 }finally{
   if(socket?.readyState===WebSocket.OPEN)socket.close();
   chrome.kill("SIGTERM");server.kill("SIGTERM");
