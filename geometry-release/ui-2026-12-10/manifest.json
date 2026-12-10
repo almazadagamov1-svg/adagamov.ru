@@ -11,7 +11,7 @@
   },
   "release": {
     "schema": 1,
-    "releaseId": "adb42d11d8a940e9",
+    "releaseId": "eb89cfdc3020a848",
     "gvrSourceDate": "2026-11-26",
     "gvrSourceSha256": "df5994a464db6235a826a7e6e39feadd7996eba023e8c0fe19297cd2a83c5ea2",
     "torgiSnapshotDate": "2026-10-01"
@@ -40,17 +40,17 @@
   },
   "files": [
     {
-      "file": "_next/static/ZUEKk2F8kPf5L2lxFSc25/_buildManifest.js",
+      "file": "_next/static/VVe3vjyEMyuVsL3z3qusa/_buildManifest.js",
       "bytes": 219,
       "sha256": "9476e0afd3f9da68a64e6ec58631191fd3eaca62c9f5a377e7517fe9a89e59ea"
     },
     {
-      "file": "_next/static/ZUEKk2F8kPf5L2lxFSc25/_clientMiddlewareManifest.js",
+      "file": "_next/static/VVe3vjyEMyuVsL3z3qusa/_clientMiddlewareManifest.js",
       "bytes": 96,
       "sha256": "5483e3295dc35dfe29ea932efc85341c916f10ff78ff5b0e965e003710893a4a"
     },
     {
-      "file": "_next/static/ZUEKk2F8kPf5L2lxFSc25/_ssgManifest.js",
+      "file": "_next/static/VVe3vjyEMyuVsL3z3qusa/_ssgManifest.js",
       "bytes": 80,
       "sha256": "678f6ce2cb80b1fe72fc67e7412be6e2ab6ada083111b64f7c40d35e3cba5e00"
     },
@@ -80,14 +80,14 @@
       "sha256": "6b43f7ff6f9fc5072f27e5f6d077bb484af7209b772ebe4c86c21122d9487b8a"
     },
     {
-      "file": "_next/static/chunks/0_~1jo7ajqjj-.js",
-      "bytes": 121315,
-      "sha256": "a3e3532f89a7fc672b55a7cfc9308055352d484aa74fc4fe0ff7a780d21f4f4d"
-    },
-    {
       "file": "_next/static/chunks/0dbhjjzl8qfwv.js",
       "bytes": 57909,
       "sha256": "59d6d2186868625417737f3f33980e55f778eb3672cd03a10cf26b1259ca2314"
+    },
+    {
+      "file": "_next/static/chunks/0h6p61-x63p1p.js",
+      "bytes": 122012,
+      "sha256": "50cb98bb630126503dd1f2e74b54132e14c1fe6038fdb7a3a955d117326a3f11"
     },
     {
       "file": "_next/static/chunks/0ht900cau6_ur.js",
@@ -127,63 +127,63 @@
     {
       "file": "karta-gvr/__next._full.txt",
       "bytes": 6663,
-      "sha256": "cb9199d25ba847040078b231d42266d8d6a184b3dfd820f2a1cd27dd48cd8766"
+      "sha256": "efc174cd5d47a0edd64ed81c6bd9457363c49341341e21e2fbda91fbb97dbb64"
     },
     {
       "file": "karta-gvr/__next._head.txt",
       "bytes": 2855,
-      "sha256": "ca5ee1b23451912e7abcefb8e69784a925539e55c2c510f1739a1a985828e940"
+      "sha256": "acd7dc34c254eb05c5786f827aa2c3f0856d61e2ca9425f279cfe2e3681faa3d"
     },
     {
       "file": "karta-gvr/__next._index.txt",
       "bytes": 1771,
-      "sha256": "c4f69981e9b1bf2a166360624377882fcea874c021078148a2e379f9dfe3d8bb"
+      "sha256": "6c6610a0fe88070318c0ccc1a5555512461bcd0d2dc4bd84371889c91b2c57de"
     },
     {
       "file": "karta-gvr/__next._tree.txt",
       "bytes": 317,
-      "sha256": "5a874162b60e04eb7390b1a5224ec946f738338e872328575c993c0bdccdb2e0"
+      "sha256": "9585da3ebc2e518881b2575ae69b5c2efe036380b7d83aaefd715236a26a3aee"
     },
     {
       "file": "karta-gvr/__next.karta-gvr.__PAGE__.txt",
       "bytes": 1123,
-      "sha256": "3d866da2b570a197fc7bdc28888b46739ba165c0f36d2fbf5fcab834b2c98c60"
+      "sha256": "5373f3f59fcd587d7e89ec53dd915277a1bee52f526ddcf15b42ebacb8e2e34b"
     },
     {
       "file": "karta-gvr/__next.karta-gvr.txt",
       "bytes": 365,
-      "sha256": "e7161ba22461dba18fc02458af76f3763a232b9aba9238bd75b68db61836bd28"
+      "sha256": "ec551a98d435fa70eabf92a662763dcb7ab4bbc075aa81f1c89d7de42093d9c2"
     },
     {
       "file": "karta-gvr/index.html",
       "bytes": 19485,
-      "sha256": "a0f1b79259e64b192862f394e4650fa133d3bbddf4a0cd052cd79a5d27ed3e19"
+      "sha256": "9f8b3e5a4ea13864ba715ae70ee7cb2ad72883bbd0c8c87405f8a0ef29a22a60"
     },
     {
       "file": "karta-gvr/index.txt",
       "bytes": 6663,
-      "sha256": "cb9199d25ba847040078b231d42266d8d6a184b3dfd820f2a1cd27dd48cd8766"
+      "sha256": "efc174cd5d47a0edd64ed81c6bd9457363c49341341e21e2fbda91fbb97dbb64"
     },
     {
       "file": "release.json",
       "bytes": 190,
-      "sha256": "f1d2edaa955ca5b5e7d4feb4d83fb49c8b777b4c169ce4b89fcfc53ae431b437"
+      "sha256": "c2a992230daa93bcbf03d53d50de945d745abb1e57d4bec4b926269665137d2e"
     }
   ],
   "parts": [
     {
       "file": "ui.part-000.b64",
       "bytes": 240000,
-      "sha256": "666fee7f2a2d9529bf169c5b91fafeb6228f4b7e616826e73406e15ff84d5d65"
+      "sha256": "15d2384495663a2bb1a40c8230966e2c9e220345888d913398eb88c6fe2bbb56"
     },
     {
       "file": "ui.part-001.b64",
-      "bytes": 150696,
-      "sha256": "da7424db71acfc68cc076d00d3f3021bc8ec59c89c16a1b584d30f5673d4ed46"
+      "bytes": 150756,
+      "sha256": "a8449dac31ace83cf5dbd126f1dcb0bc912cc076965fa0911dd97775229be027"
     }
   ],
-  "archiveBytes": 293021,
-  "archiveSha256": "cf479f7da2ba88d14fee95c8dcb14b157cff35d7422e3d921bee17ec287e416a",
-  "sourceCommit": "a5f6fb3cf9f15f9af6ee68ae2fa7c9dee26a6ae9",
-  "buildRun": 48520260669
+  "archiveBytes": 293065,
+  "archiveSha256": "e5d99d98760384764384cecdcf8f50717add58f18d65f2ad1b646704992b18d2",
+  "sourceCommit": "10aeb1984b605fd4b341b78f09cc83ecf6e726b8",
+  "buildRun": 48523459609
 }

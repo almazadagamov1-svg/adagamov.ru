@@ -64,6 +64,9 @@ jobs:
       - name: Verify and apply GVR interface-only overlay
         shell: bash
         run: python geometry-release/ui-2026-12-10/apply.py _site /tmp/pages-release.tar.gz
+      - name: Replay verified GVR line closures
+        shell: bash
+        run: python geometry-release/closed-lines-2026-11-26/apply.py _site
       - name: Verify and add bounded Kazan geometry trial
         shell: bash
         run: |
@@ -209,6 +212,17 @@ jobs:
                   index=json.loads(get('/data/gvr/map/manifest.json'))
                   assert index['sourceSha256']==release['gvrSourceSha256']
                   assert all(index['counts'][key]==value for key,value in m['counts'].items())
+                  local_index=json.loads(Path('_site/data/gvr/map/manifest.json').read_text())
+                  review=local_index.get('displayReconstruction',{}).get('closedLineReview')
+                  if review:
+                      assert index['displayReconstruction']['closedLineReview']==review
+                      assert index['counts']['inference']==local_index['counts']['inference']
+                      ref=index['files']['reviewedInference']
+                      assert ref==local_index['files']['reviewedInference']
+                      inference=get(ref['file'])
+                      assert len(inference)==ref['bytes']
+                      assert hashlib.sha256(inference).hexdigest()==ref['sha256']
+                      assert json.loads(inference)['closedLineReview']==review
                   archive=get('/data/archives/kazan-vodokanal-2026-10-22.json')
                   assert hashlib.sha256(archive).hexdigest()==hashlib.sha256(Path('_site/data/archives/kazan-vodokanal-2026-10-22.json').read_bytes()).hexdigest()
                   print('LIVE VERIFIED',release['releaseId'],index['counts'])
