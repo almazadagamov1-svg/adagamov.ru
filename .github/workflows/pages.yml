@@ -170,3 +170,39 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
+      - name: Verify published GVR UI release
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          python - <<'PY'
+          import hashlib,json,time,urllib.request
+          from pathlib import Path
+          from html.parser import HTMLParser
+          m=json.loads(Path('geometry-release/ui-2026-12-10/manifest.json').read_text())
+          if hashlib.sha256(Path('/tmp/pages-release.tar.gz').read_bytes()).hexdigest()!=m['baseArchiveSha256']:
+              print('New source baseline; prior UI overlay not applicable')
+              raise SystemExit(0)
+          root='https://adagamov.ru'
+          def get(path):
+              req=urllib.request.Request(root+path+'?ui='+m['release']['releaseId']+'&t='+str(time.time_ns()),headers={'Cache-Control':'no-cache','User-Agent':'GVR-release-verification/1.0'})
+              with urllib.request.urlopen(req,timeout=10) as r:return r.read()
+          error=None
+          for i in range(10):
+              try:
+                  release=json.loads(get('/release.json'))
+                  assert release==m['release'], release
+                  page=get('/karta-gvr/')
+                  assert hashlib.sha256(page).hexdigest()==next(f['sha256'] for f in m['files'] if f['file']=='karta-gvr/index.html')
+                  index=json.loads(get('/data/gvr/map/manifest.json'))
+                  assert index['sourceSha256']==release['gvrSourceSha256']
+                  assert all(index['counts'][key]==value for key,value in m['counts'].items())
+                  archive=get('/data/archives/kazan-vodokanal-2026-10-22.json')
+                  assert hashlib.sha256(archive).hexdigest()==hashlib.sha256(Path('_site/data/archives/kazan-vodokanal-2026-10-22.json').read_bytes()).hexdigest()
+                  print('LIVE VERIFIED',release['releaseId'],index['counts'])
+                  break
+              except Exception as e:
+                  error=e
+                  print('Live check attempt',i+1,repr(e),flush=True)
+                  time.sleep(8)
+          else: raise SystemExit('Live verification failed: '+repr(error))
+          PY
