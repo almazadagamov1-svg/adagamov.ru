@@ -11,7 +11,7 @@
   },
   "release": {
     "schema": 1,
-    "releaseId": "2e405025f5e80a42",
+    "releaseId": "a359ea71f7eb5fb0",
     "gvrSourceDate": "2026-11-26",
     "gvrSourceSha256": "df5994a464db6235a826a7e6e39feadd7996eba023e8c0fe19297cd2a83c5ea2",
     "torgiSnapshotDate": "2026-10-01"
@@ -39,6 +39,21 @@
     }
   },
   "files": [
+    {
+      "file": "_next/static/anW54L1iqDPPYqewqyGTv/_buildManifest.js",
+      "bytes": 219,
+      "sha256": "9476e0afd3f9da68a64e6ec58631191fd3eaca62c9f5a377e7517fe9a89e59ea"
+    },
+    {
+      "file": "_next/static/anW54L1iqDPPYqewqyGTv/_clientMiddlewareManifest.js",
+      "bytes": 96,
+      "sha256": "5483e3295dc35dfe29ea932efc85341c916f10ff78ff5b0e965e003710893a4a"
+    },
+    {
+      "file": "_next/static/anW54L1iqDPPYqewqyGTv/_ssgManifest.js",
+      "bytes": 80,
+      "sha256": "678f6ce2cb80b1fe72fc67e7412be6e2ab6ada083111b64f7c40d35e3cba5e00"
+    },
     {
       "file": "_next/static/chunks/03~yq9q893hmn.js",
       "bytes": 112594,
@@ -85,29 +100,14 @@
       "sha256": "7504a064027ae398a1d3fea5f24f4394986f2cfcd2b2567cf171a35c4ac80a9a"
     },
     {
-      "file": "_next/static/chunks/15wdnqb.c4m5p.js",
-      "bytes": 121813,
-      "sha256": "924096feec0ea30f9fdcf15d3a05fcff664c7d1dc63ae2d2dc783915a25b8feb"
+      "file": "_next/static/chunks/11jj.vmx3untc.js",
+      "bytes": 121079,
+      "sha256": "0601e110950d0c937fc89dd412ba14e0fcf16a1effdde58020ad834675453fc5"
     },
     {
       "file": "_next/static/chunks/turbopack-0cek.dh0dqtgy.js",
       "bytes": 10547,
       "sha256": "9a0156ebc066e285d2a4a7524379a2025e50af3876dedb725b3b1d6ccf1feee5"
-    },
-    {
-      "file": "_next/static/iu0ZgV2r1X8tudCR97q3h/_buildManifest.js",
-      "bytes": 219,
-      "sha256": "9476e0afd3f9da68a64e6ec58631191fd3eaca62c9f5a377e7517fe9a89e59ea"
-    },
-    {
-      "file": "_next/static/iu0ZgV2r1X8tudCR97q3h/_clientMiddlewareManifest.js",
-      "bytes": 96,
-      "sha256": "5483e3295dc35dfe29ea932efc85341c916f10ff78ff5b0e965e003710893a4a"
-    },
-    {
-      "file": "_next/static/iu0ZgV2r1X8tudCR97q3h/_ssgManifest.js",
-      "bytes": 80,
-      "sha256": "678f6ce2cb80b1fe72fc67e7412be6e2ab6ada083111b64f7c40d35e3cba5e00"
     },
     {
       "file": "_next/static/media/layers-2x.0olxl6i2vnf_c.png",
@@ -127,63 +127,63 @@
     {
       "file": "karta-gvr/__next._full.txt",
       "bytes": 6663,
-      "sha256": "ea07696a79fe0e9b67d24b8faa63a4d443b0a5015259f3d95f559d54247e8cee"
+      "sha256": "195b3a22c950d051d25826bcd46d7b24e60e4cce0d2c897a919508d48b07c8dc"
     },
     {
       "file": "karta-gvr/__next._head.txt",
       "bytes": 2855,
-      "sha256": "f6a757b1dc13f87484a76877cefca301473203e14cb5d9434941aab53408be77"
+      "sha256": "594b57a209a578de96d0f54e549acbcb2a7a3c0d79b3c674e5df65112fcf1039"
     },
     {
       "file": "karta-gvr/__next._index.txt",
       "bytes": 1771,
-      "sha256": "b8c7035b87f4e301eb4a8f7f56c04f3a2adc0925d9e5bad8a699d75ab3587a35"
+      "sha256": "679d600d8990c0fc5d75cf33ca5a8e348f31e00eb7898d54074e32bcf1ccd1ae"
     },
     {
       "file": "karta-gvr/__next._tree.txt",
       "bytes": 317,
-      "sha256": "78f3a12c83b0e46ce270e4ff0ed488d2e382565fc8315ba12744559ecb388474"
+      "sha256": "5c79531f5c0633fd7480507dc585b0582cf58f81e92f5f82c3b8aa6dd6a20ab9"
     },
     {
       "file": "karta-gvr/__next.karta-gvr.__PAGE__.txt",
       "bytes": 1123,
-      "sha256": "d5be68dab7a4a65a1b80149d334cf70bc39e403c4360fc5715db6f77c064b06b"
+      "sha256": "8d5cdabc7a12bb9e80337abf17d2319567ef1e6fcb07fdb8166281ed816226a6"
     },
     {
       "file": "karta-gvr/__next.karta-gvr.txt",
       "bytes": 365,
-      "sha256": "8b8c1a210b443e7c196cf93a1d014acb4349c9bfdbd9dd504efdef4d59fd8b44"
+      "sha256": "a2f0f74bc5c0e98e913621a8876e0a93854cde33c5fd11af47dd3b12c92663cf"
     },
     {
       "file": "karta-gvr/index.html",
       "bytes": 19485,
-      "sha256": "1bb50eaf88501fec2834b088d6abcffa946e4b2728cfb5190b01e6366eea486a"
+      "sha256": "ff119597e356636bf4c651c2f767246fe77237af90f8c76b5fe4b38f7a3d3554"
     },
     {
       "file": "karta-gvr/index.txt",
       "bytes": 6663,
-      "sha256": "ea07696a79fe0e9b67d24b8faa63a4d443b0a5015259f3d95f559d54247e8cee"
+      "sha256": "195b3a22c950d051d25826bcd46d7b24e60e4cce0d2c897a919508d48b07c8dc"
     },
     {
       "file": "release.json",
       "bytes": 190,
-      "sha256": "af1eca11807103994ba33dbe6eeb8e95887bfb195bdddc37067a850472cfba81"
+      "sha256": "4d2c9957f744cc0f7d69342fc563e50acdf76e2c938237594754a9d384300f8a"
     }
   ],
   "parts": [
     {
       "file": "ui.part-000.b64",
       "bytes": 240000,
-      "sha256": "7d4ff9649a94d18ec41ffe62962909e65b3f7c84026bd3a17d8d9f8e3332376d"
+      "sha256": "93d0d17b36ea656be040bc97be8f4b7394dda0041cefe2cd2aed54a346627f62"
     },
     {
       "file": "ui.part-001.b64",
-      "bytes": 149636,
-      "sha256": "3136514b5aa5ed4a769b7f4cf9201d1be52bde2e3a21112f7603a1b3d1b7c129"
+      "bytes": 149500,
+      "sha256": "86eeb1d99663332abe822c93ca4bebd171cbcac53d0e914c0375ee937185c2e1"
     }
   ],
-  "archiveBytes": 292226,
-  "archiveSha256": "444d9c9ed9d994f17cad17f7f5b4763d17823c3d35abae705bb078cf9dfc8f0e",
-  "sourceCommit": "1e6003c91f4beee68cf6a6ba2ad57cc6e3956164",
-  "buildRun": 48516415818
+  "archiveBytes": 292125,
+  "archiveSha256": "efab42582f2209ebe71205e879cd40672e3fae651d127a05036f2446ba8fe67d",
+  "sourceCommit": "0f64281b17c137588d1f1c6eef7ca2ab68b57cf4",
+  "buildRun": 48518614461
 }

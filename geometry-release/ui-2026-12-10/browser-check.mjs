@@ -61,8 +61,8 @@ try{
   assert.match(legend,/Координаты|координаты/);
   await evaluate("Array.from(document.querySelectorAll('.explorer-search-modes button')).find(b=>b.textContent.trim()==='Координаты').click()");
   await until(()=>evaluate("document.querySelector('.explorer-search-box button[type=submit]')?.textContent.includes('Показать')"),5000,"coordinate tab");
-  // Target a real historical source point with an offset so the search marker never intercepts the map click.
-  const targetLat=55.7927666627,targetLon=48.9971138829,searchLon=targetLon+0.00035;
+  // Click inside the 115-point Vodokanal record, clear of the coordinate search marker.
+  const targetLat=55.8042362338625,targetLon=49.09040784124039,searchLon=targetLon+0.00035;
   const query=targetLat+", "+searchLon;
   await evaluate("(function(){const input=document.querySelector('.explorer-search-box input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,"+JSON.stringify(query)+");input.dispatchEvent(new Event('input',{bubbles:true}));})()");
   await sleep(250);
@@ -74,17 +74,21 @@ try{
   for(let attempt=0;attempt<5;attempt++){
     await click(x+(attempt===1?4:attempt===2?-4:0),y+(attempt===3?4:attempt===4?-4:0));
     await sleep(500);
-    const found=await evaluate("(function(){const card=document.querySelector('.explorer-record-card');if(card?.textContent.includes('Координаты из предыдущей выписки'))return true;const row=Array.from(document.querySelectorAll('.hit-inspector-row .hit-open')).find(b=>b.textContent.includes('Координаты из предыдущей выписки'));if(row){row.click();return true;}return false;})()");
+    const found=await evaluate("(function(){const card=document.querySelector('.explorer-record-card');if(card?.querySelector('.record-holder')?.textContent.includes('Водоканал'))return true;const row=Array.from(document.querySelectorAll('.hit-inspector-row .hit-open')).find(b=>b.textContent.includes('11010000121412100000010')&&b.textContent.includes('Координаты из источника'));if(row){row.click();return true;}return false;})()");
     if(found)break;
     await sleep(700);
   }
-  await until(()=>evaluate("document.querySelector('.explorer-record-card')?.textContent.includes('Координаты из предыдущей выписки')"),15000,"historical source standard record card");
-  const result=await evaluate("(function(){const c=document.querySelector('.explorer-record-card');return {text:c.textContent,kmlDisabled:c.querySelector('.record-kml-export button').disabled};})()");
-  assert.match(result.text,/22\.10\.2026/);
+  await until(()=>evaluate("document.querySelector('.explorer-record-card.pass .record-holder')?.textContent.includes('Водоканал')"),15000,"historical source standard record card");
+  const result=await evaluate("(function(){const c=document.querySelector('.explorer-record-card');const details=c.querySelector('.record-technical-details');return {text:c.innerText,technical:details.textContent,kmlDisabled:c.querySelector('.record-kml-export button').disabled};})()");
+  assert.doesNotMatch(result.text,/22\.10\.2026|предыдущей выписки|сверка с ГВР/iu);
+  assert.match(result.technical,/22\.10\.2026/);
+  assert.match(result.technical,/gvr-a-63ce6b670b9f3f21faab233e/);
   assert.match(result.text,/Водоканал/);
-  assert.match(result.text,/сверка с ГВР/);
+  assert.match(result.text,/Координаты из ГВР/iu);
+  assert.match(result.text,/115 исходных точек/);
+  assert.match(result.text,/Срок до\s+30\.11\.2033/);
   assert.equal(result.kmlDisabled,true);
-  console.log("BROWSER VERIFIED: ordinary map selection, standard record card, source date, historical export guard, no holder-specific legend");
+  console.log("BROWSER VERIFIED: ordinary map selection, standard record card, source date in technical details, guarded KML and no old-extract badge");
 }catch(error){
   if(socket?.readyState===WebSocket.OPEN){
     const state=await evaluate("(function(){return {map:!!document.querySelector('.leaflet-map-pane'),historical:!!document.querySelector('.leaflet-historical-source-geometry-pane canvas'),card:document.querySelector('.record-card-head')?.textContent,hitCount:document.querySelectorAll('.hit-inspector-row').length,layer:document.querySelector('.explorer-load-state')?.textContent,legend:document.querySelector('.explorer-map-legend')?.textContent};})()").catch(()=>null);
