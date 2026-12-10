@@ -61,6 +61,9 @@ jobs:
       - name: Verify and apply federal display reconstruction
         shell: bash
         run: python geometry-release/apply.py _site /tmp/pages-release.tar.gz
+      - name: Verify and apply GVR interface-only overlay
+        shell: bash
+        run: python geometry-release/ui-2026-12-10/apply.py _site /tmp/pages-release.tar.gz
       - name: Verify and add bounded Kazan geometry trial
         shell: bash
         run: |
