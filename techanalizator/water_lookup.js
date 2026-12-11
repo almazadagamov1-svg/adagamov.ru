@@ -2,6 +2,7 @@ import {findRegions} from "./argo_msk.js?v=3";
 import {nearbyRivers} from "./river_lookup.js?v=2";
 import {findMarineName} from "./marine_names.js?v=1";
 import {findInlandName} from "./inland_names.js?v=1";
+import {localInlandAt} from "./inland_shapes.js?v=1";
 
 const hydroLayer = "https://services5.arcgis.com/caWDr9qv9f34KIAZ/arcgis/rest/services/HydroLAKES_Polygons/FeatureServer/0";
 const worldWaterLayer = "https://services2.arcgis.com/IsDCghZ73NgoYoz5/ArcGIS/rest/services/World_Water_Bodies_World/FeatureServer/0";
@@ -95,6 +96,10 @@ async function worldWaterByPoint(point, signal) {
 async function spatialWater(point, regionLookup, failures, signal) {
   const hydro = await attempt("HydroLAKES",() => hydroByPoint(point,signal),failures,signal);
   if (hydro?.some(feature => feature.label)) return {features:hydro,rivers:[]};
+  if (hydro === null || hydro.length) {
+    const local = await attempt("Контуры Natural Earth",() => localInlandAt(point,{signal}),failures,signal);
+    if (local?.length) return {features:local,rivers:[]};
+  }
   const riverController = new AbortController();
   const riverSignal = signal ? AbortSignal.any([signal,riverController.signal]) : riverController.signal;
   const riverFailures = [];
@@ -169,7 +174,8 @@ async function nearbyRights(point, failures, signal) {
   }
   const shards = await Promise.all(publishedShards.map(file => attempt(`Карта ГВР · ${file.name}`,async () => {
     if (!/^\/data\/gvr\/map\/search-shards\/[-\w]+\.json$/.test(file.file)) throw new Error("Неизвестный адрес индекса");
-    return shardCandidates(await readJson(file.file,signal),point);
+    const records = shardCandidates(await readJson(file.file,signal),point);
+    return {...records,regional:records.regional.map(record => ({...record,sourceUrl:file.file}))};
   },failures,signal)));
   const sorted = shards.flatMap(shard => shard?.nearby || []).sort((a,b) => a.distanceMeters - b.distanceMeters);
   const distinct = new Map();
@@ -338,6 +344,9 @@ export async function lookupWater(point, {signal} = {}) {
     if (existing?.evidence === "river-line") continue;
     candidatesByCode.set(card.code,existing && !card.type ? {...existing,evidence:card.evidence,
       distanceMeters:card.distanceMeters,geometrySourceUrl:card.geometrySourceUrl} : card);
+  }
+  if (!Array.from(candidatesByCode.values()).some(candidate => nameMentions(candidate.name,expectedName))) {
+    for (const candidate of regionalExact) candidatesByCode.set(candidate.code,{...candidate,evidence:"regional-name-only"});
   }
   const allCandidates = [...candidatesByCode.values()];
   const namedCandidates = allCandidates.filter(candidate => candidate.evidence === "river-line" || nameMentions(candidate.name,expectedName));

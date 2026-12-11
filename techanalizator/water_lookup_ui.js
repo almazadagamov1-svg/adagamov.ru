@@ -1,5 +1,5 @@
 import {parseCoordinates} from "./argo_msk.js?v=3";
-import {lookupWater} from "./water_lookup.js?v=5";
+import {lookupWater} from "./water_lookup.js?v=6";
 import {findWaterAuthority,WATER_AUTHORITY_DIRECTORY_URL} from "./water_authority.js?v=1";
 
 const pointInput = document.getElementById("msk-point");
@@ -60,6 +60,7 @@ function renderCandidate(candidate, result, region) {
     "geometry-catalog":"Совпадает с водоёмом в справочном слое",
     "nearby-right":"Код встречается в соседнем водопользовании",
     "regional-record":"Название и ВХУ совпадают с записью в региональной выгрузке ГВР",
+    "regional-name-only":"Название совпадает с записью водопользования в региональной выгрузке",
     "catalog-match":"Другая запись в каталоге для этого водоёма",
     "related-wma":"Связанная запись того же ВХУ",
     "river-line":"Рядом с руслом по OpenStreetMap"
