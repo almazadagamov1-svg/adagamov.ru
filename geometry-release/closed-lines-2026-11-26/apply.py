@@ -272,10 +272,15 @@ if __name__ == "__main__":
     site = Path(sys.argv[1])
     first_batch = ROOT / "corrections.json"
     second_batch = ROOT / "corrections-round2.json"
+    third_batch = ROOT / "corrections-round3.json"
     index = load(site / "data/gvr/map/manifest.json")
     active = index.get("displayReconstruction", {}).get(REVIEW_KEY, {})
-    if active.get("round") != 2:
+    current_round = active.get("round", 1)
+    if current_round < 2:
         apply(site, first_batch)
-    if second_batch.is_file():
+    if current_round < 3 and second_batch.is_file():
         from round2 import apply_round2
         apply_round2(site, first_batch, second_batch)
+    if third_batch.is_file():
+        from round3 import apply_round3
+        apply_round3(site, first_batch, second_batch, third_batch)
