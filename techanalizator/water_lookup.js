@@ -1,5 +1,6 @@
 import {findRegions} from "./argo_msk.js?v=3";
 import {nearbyRivers} from "./river_lookup.js?v=2";
+import {findMarineName} from "./marine_names.js?v=1";
 
 const hydroLayer = "https://services5.arcgis.com/caWDr9qv9f34KIAZ/arcgis/rest/services/HydroLAKES_Polygons/FeatureServer/0";
 const worldWaterLayer = "https://services2.arcgis.com/IsDCghZ73NgoYoz5/ArcGIS/rest/services/World_Water_Bodies_World/FeatureServer/0";
@@ -75,13 +76,14 @@ async function hydroByPoint(point, signal) {
 }
 
 async function worldWaterByPoint(point, signal) {
-  const {sourceUrl,attributes} = await layerAtPoint(worldWaterLayer,point,"OBJECTID,Name1,Name2,TYPE,ISO_CC",signal);
-  return attributes.map(({OBJECTID:id,Name1,Name2,ISO_CC}) => {
-    const name = (Name1 || Name2 || "").trim();
-    const typeId = /reservoir|vodokhranilishche/i.test(name) ? 2 : /lake|ozero/i.test(name) ? 1 : null;
-    const label = /\bRU\b/i.test(ISO_CC || "") ? name : null;
-    return {id,name:name || "Водный контур",label,type:hydroTypes[typeId] || "Водный контур",typeId,
-      source:"World Water Bodies",sourceUrl};
+  const {sourceUrl,attributes} = await layerAtPoint(worldWaterLayer,point,"OBJECTID,Name1,Name2,Name3,ISO_CC",signal);
+  return attributes.map(({OBJECTID:id,Name1,Name2,Name3,ISO_CC}) => {
+    const rawName = [Name1,Name2,Name3].map(value => String(value || "").trim()).find(Boolean) || "";
+    const marine = findMarineName(Name1,Name2,Name3);
+    const typeId = /reservoir|vodokhranilishche/i.test(rawName) ? 2 : /lake|ozero/i.test(rawName) ? 1 : null;
+    const label = marine?.name || (/\bRU\b/i.test(ISO_CC || "") ? rawName : null);
+    return {id,name:marine?.name || rawName || "Водный контур",label,type:hydroTypes[typeId] || "Водный контур",typeId,
+      marineKind:marine?.kind,marineNamesSource:marine?.sourceUrl,source:"World Water Bodies",sourceUrl};
   });
 }
 
@@ -94,7 +96,7 @@ async function spatialWater(point, regionLookup, failures, signal) {
       attempt("Русла OpenStreetMap",() => nearbyRivers(point,{signal}),failures,signal)),
   ]);
   const features = world?.length ? world : hydro || world;
-  return {features,rivers:features?.some(feature => feature.label && feature.typeId) ? [] : rivers || []};
+  return {features,rivers:features?.some(feature => feature.label && (feature.typeId || feature.marineKind)) ? [] : rivers || []};
 }
 
 function proximity(point, {lon,lat}) {
@@ -249,6 +251,30 @@ async function readWma(code, failures, signal) {
   },failures,signal);
 }
 
+async function marineCards(feature, failures, signal) {
+  const name = normalizedName(feature.name);
+  const query = new URLSearchParams({q:feature.name,limit:"12"});
+  if (["sea","ocean"].includes(feature.marineKind)) query.set("type","50 - Море");
+  const [rights,catalogRows] = await Promise.all([
+    attempt("Морские записи карты ГВР",() => readJson("./marine_rights.json",signal),failures,signal),
+    attempt("Морские записи каталога ГВР",async () => {
+      const {results} = await readJson(`${catalog}/api/search?${query}`,signal,28000);
+      if (!Array.isArray(results)) throw new Error("Не получен список записей водного реестра");
+      return results.map(unpackCatalogRow).filter(row => row && normalizedName(row.name) === name &&
+        /море|залив|лиман|пролив|океан/i.test(row.type || ""));
+    },failures,signal),
+  ]);
+  const records = rights?.records || [];
+  const known = new Map((catalogRows || []).map(row => [row.code,{...row,marineOrigin:"catalog"}]));
+  for (const row of records) {
+    if (normalizedName(row.name) !== name || known.has(row.code)) continue;
+    const sourceUrl = /^\/data\/gvr\/map\/search-shards\/[-\w]+\.json$/.test(row.sourceFile || "") ?
+      row.sourceFile : "/karta-gvr/";
+    known.set(row.code,{name:row.name,code:row.code,type:row.type,marineOrigin:"rights",sourceUrl});
+  }
+  return [...known.values()].sort((a,b) => Number(b.marineOrigin === "rights") - Number(a.marineOrigin === "rights"));
+}
+
 export async function lookupWater(point, {signal} = {}) {
   signal?.throwIfAborted();
   const failures = [];
@@ -257,6 +283,11 @@ export async function lookupWater(point, {signal} = {}) {
     spatialWater(point,rightsLookup,failures,signal),rightsLookup,
   ]);
   const waterFeature = features?.length === 1 ? features[0] : null;
+  if (waterFeature?.marineKind) {
+    const candidates = await marineCards(waterFeature,failures,signal);
+    return {status:"marine",waterFeature,waterFeatures:features,rivers:[],sourceDate:rights?.sourceDate || null,
+      regions:rights?.regions || [],candidates,wma:null,failures};
+  }
   const nearby = rights?.candidates || [];
   const expectedName = comparableName(waterFeature?.label);
   const preferred = nearby.filter(candidate => nameMentions(candidate.name,expectedName));

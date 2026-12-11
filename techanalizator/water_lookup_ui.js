@@ -1,5 +1,5 @@
 import {parseCoordinates} from "./argo_msk.js?v=3";
-import {lookupWater} from "./water_lookup.js?v=3";
+import {lookupWater} from "./water_lookup.js?v=4";
 import {findWaterAuthority,WATER_AUTHORITY_DIRECTORY_URL} from "./water_authority.js?v=1";
 
 const pointInput = document.getElementById("msk-point");
@@ -8,6 +8,7 @@ const status = document.getElementById("water-lookup-status");
 const results = document.getElementById("water-lookup-results");
 const catalogUrl = "https://gvr-water.ru/search";
 const mapUrl = "https://adagamov.ru/karta-gvr/";
+const officialRegistryUrl = "https://voda.gov.ru/activities/gosudarstvennyy-vodnyy-reestr/";
 let pending;
 
 function append(parent, tag, content, className) {
@@ -77,18 +78,45 @@ function renderCandidate(candidate, result, region) {
   if (candidate.geometrySourceUrl) link(append(card,"p",null,"hint"),"Русло на карте",candidate.geometrySourceUrl);
 }
 
+function renderMarine(result) {
+  const {waterFeature,candidates} = result;
+  showStatus("Морская акватория определена по справочному контуру.");
+  const card = append(results,"article",null,"water-candidate");
+  append(card,"h4",waterFeature.name);
+  const fields = append(card,"dl");
+  const rights = candidates.filter(candidate => candidate.marineOrigin === "rights");
+  for (const candidate of rights) field(fields,"Код в выгрузке водопользований",candidate.code,candidate.sourceUrl);
+  field(fields,"ВХУ точки", "Требует сверки по ГВР",officialRegistryUrl);
+  field(fields,"БВУ для точки", "Уточнить по границам акватории",WATER_AUTHORITY_DIRECTORY_URL);
+
+  const catalogRecords = candidates.filter(candidate => candidate.marineOrigin === "catalog");
+  if (catalogRecords.length) {
+    const variants = append(results,"article",null,"water-candidate");
+    append(variants,"h4","Записи каталога с таким названием");
+    append(variants,"p","ВХУ приведены из карточек. Принадлежность точки к этим участкам требует сверки.","hint");
+    const records = append(variants,"dl");
+    for (const candidate of catalogRecords) {
+      link(append(records,"dt"),candidate.code,candidate.sourceUrl);
+      const description = [candidate.wmaCode,candidate.wmaName].filter(Boolean).join(" — ");
+      append(records,"dd",description || "ВХУ в записи не указан");
+    }
+  }
+}
+
 function render(result, point) {
   const {candidates,waterFeature,waterFeatures,rivers,sourceDate,regions,failures} = result;
-  if (candidates.length > 1) showStatus(`Вариантов ГВР — ${candidates.length}. Сверьте нужную запись перед использованием.`);
+  if (result.status === "marine") renderMarine(result);
+  else if (candidates.length > 1) showStatus(`Вариантов ГВР — ${candidates.length}. Сверьте нужную запись перед использованием.`);
   else if (candidates.length === 1) showStatus(result.status === "identified" ? "Найден водный объект и запись ГВР." : "Найдена возможная запись ГВР. Сверьте принадлежность точки к объекту.");
   else if (rivers?.length) showStatus("На карте есть русло рядом. Сверьте запись в каталоге ГВР.");
   else showStatus(result.status === "unavailable" ? "Часть источников недоступна. Повторите поиск позже или проверьте точку на карте." : "По доступным источникам запись ГВР не найдена.");
 
   const region = regions.length === 1 ? regions[0] : undefined;
-  for (const candidate of candidates) renderCandidate(candidate,result,region);
+  if (result.status !== "marine") for (const candidate of candidates) renderCandidate(candidate,result,region);
   const links = append(results,"div",null,"hint msk-sources");
   if (waterFeature) link(links,waterFeature.source || "Контур водоёма",waterFeature.sourceUrl);
   else if (waterFeatures?.length) link(links,"Контуры водоёмов",waterFeatures[0].sourceUrl);
+  if (waterFeature?.marineNamesSource) link(links,"Названия морей · Natural Earth",waterFeature.marineNamesSource);
   link(links,sourceDate ? `Карта ГВР · ${sourceDate.split("-").reverse().join(".")}` : "Карта ГВР",mapUrl);
   link(links,"Поиск в каталоге ГВР",catalogUrl);
   if (rivers?.length) link(links,"© OpenStreetMap contributors","https://www.openstreetmap.org/copyright");
@@ -96,7 +124,7 @@ function render(result, point) {
     const {latitude,longitude} = point;
     link(links,"Точка на OpenStreetMap",`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`);
   }
-  if (waterFeature && !candidates.length) append(results,"p",`По справочному контуру — ${waterFeature.name}.`,"hint");
+  if (result.status !== "marine" && waterFeature && !candidates.length) append(results,"p",`По справочному контуру — ${waterFeature.name}.`,"hint");
   if (!candidates.length) for (const river of rivers || []) {
     const distance = Math.round(river.distanceMeters).toLocaleString("ru-RU");
     link(append(results,"p",null,"hint"),`${river.name} · до оси русла ${distance} м`,river.sourceUrl);
