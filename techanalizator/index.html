@@ -284,7 +284,7 @@ footer p{margin:0}
         <progress id="progress" aria-label="Оформлено проверок" value="0" max="1"></progress>
       </div>
       <div class="next"><h3>Первое действие</h3><p id="next-action"></p></div>
-      <p class="aside-note">Эскиз использует введённые результаты и данные примера. Данные формы остаются в этой вкладке.</p>
+      <p class="aside-note">Данные дела остаются в этой вкладке.</p>
     </aside>
   </div>
 </main>
@@ -466,7 +466,7 @@ footer p{margin:0}
 
 let nspdReport = null;
 let uploadVersion = 0;
-let showingExample = true;
+let showingExample = false;
 let nspdObjectUrl = null;
 
 const nspdNumber = new Intl.NumberFormat("ru-RU",{maximumFractionDigits:3});
@@ -1090,9 +1090,9 @@ $("case-form").addEventListener("input",event => {
     renderReport();
   }
 });
-fill(example);
+fill({});
 </script>
 <script type="module" src="./argo_msk_ui.js?v=water-2"></script>
-<script type="module" src="./water_lookup_ui.js?v=4"></script>
+<script type="module" src="./water_lookup_ui.js?v=5"></script>
 </body>
 </html>

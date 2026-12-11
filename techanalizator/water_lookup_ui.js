@@ -1,5 +1,5 @@
 import {parseCoordinates} from "./argo_msk.js?v=3";
-import {lookupWater} from "./water_lookup.js?v=4";
+import {lookupWater} from "./water_lookup.js?v=5";
 import {findWaterAuthority,WATER_AUTHORITY_DIRECTORY_URL} from "./water_authority.js?v=1";
 
 const pointInput = document.getElementById("msk-point");
@@ -61,6 +61,7 @@ function renderCandidate(candidate, result, region) {
     "nearby-right":"Код встречается в соседнем водопользовании",
     "regional-record":"Название и ВХУ совпадают с записью в региональной выгрузке ГВР",
     "catalog-match":"Другая запись в каталоге для этого водоёма",
+    "related-wma":"Связанная запись того же ВХУ",
     "river-line":"Рядом с руслом по OpenStreetMap"
   }[candidate.evidence];
   const details = [candidate.type,evidence];
@@ -72,6 +73,7 @@ function renderCandidate(candidate, result, region) {
   const fields = append(card,"dl");
   field(fields,"Код ГВР",candidate.code,candidate.sourceUrl);
   field(fields,"ВХУ",[candidate.wmaCode,wma?.name || candidate.wmaName].filter(Boolean).join(" — ") || "Требует сверки",wma?.sourceUrl);
+  if (region && candidate.evidence === "geometry-catalog") field(fields,"Регион точки",region);
   if (wma?.basinName) field(fields,"Округ",wma.basinName);
   field(fields,"БВУ",authority?.name || "Уточнить по справочнику Росводресурсов",authority?.url || WATER_AUTHORITY_DIRECTORY_URL);
   if (authority?.departmentName) field(fields,"Отдел",authority.departmentName,authority.departmentUrl);
@@ -106,8 +108,9 @@ function renderMarine(result) {
 function render(result, point) {
   const {candidates,waterFeature,waterFeatures,rivers,sourceDate,regions,failures} = result;
   if (result.status === "marine") renderMarine(result);
+  else if (result.status === "identified") showStatus(candidates.length > 1 ? "Водный объект определён. Связанные записи показаны для сверки." : "Найден водный объект и запись ГВР.");
   else if (candidates.length > 1) showStatus(`Вариантов ГВР — ${candidates.length}. Сверьте нужную запись перед использованием.`);
-  else if (candidates.length === 1) showStatus(result.status === "identified" ? "Найден водный объект и запись ГВР." : "Найдена возможная запись ГВР. Сверьте принадлежность точки к объекту.");
+  else if (candidates.length === 1) showStatus("Найдена возможная запись ГВР. Сверьте принадлежность точки к объекту.");
   else if (rivers?.length) showStatus("На карте есть русло рядом. Сверьте запись в каталоге ГВР.");
   else showStatus(result.status === "unavailable" ? "Часть источников недоступна. Повторите поиск позже или проверьте точку на карте." : "По доступным источникам запись ГВР не найдена.");
 
@@ -117,6 +120,7 @@ function render(result, point) {
   if (waterFeature) link(links,waterFeature.source || "Контур водоёма",waterFeature.sourceUrl);
   else if (waterFeatures?.length) link(links,"Контуры водоёмов",waterFeatures[0].sourceUrl);
   if (waterFeature?.marineNamesSource) link(links,"Названия морей · Natural Earth",waterFeature.marineNamesSource);
+  if (waterFeature?.inlandNamesSource) link(links,"Названия водоёмов · Natural Earth",waterFeature.inlandNamesSource);
   link(links,sourceDate ? `Карта ГВР · ${sourceDate.split("-").reverse().join(".")}` : "Карта ГВР",mapUrl);
   link(links,"Поиск в каталоге ГВР",catalogUrl);
   if (rivers?.length) link(links,"© OpenStreetMap contributors","https://www.openstreetmap.org/copyright");
