@@ -1,4 +1,4 @@
-import {parseCoordinates,resolveMsk,withinBounds} from "./argo_msk.js?v=3";
+import {parseCoordinates,resolveMsk,withinBounds} from "./argo_msk.js?v=4";
 import {localityShardNames,nearestLocality} from "./nearest_locality.js?v=3";
 
 const element = id => document.getElementById(id);
@@ -42,10 +42,10 @@ function readArea(path) {
 }
 
 async function loadMunicipalities(point) {
-  const index = await readArea(areaPath + "index.json?v=3");
+  const index = await readArea(areaPath + "index.json?v=4");
   if (!index) return {features:[]};
   const candidates = index.regions.filter(region => withinBounds(point,region.bbox));
-  const areas = await Promise.all(candidates.map(region => readArea(areaPath + region.regionCode + ".json?v=3")));
+  const areas = await Promise.all(candidates.map(region => readArea(areaPath + region.regionCode + ".json?v=4")));
   return {metadata:index.metadata,features:areas.flatMap(area => area?.features || [])};
 }
 

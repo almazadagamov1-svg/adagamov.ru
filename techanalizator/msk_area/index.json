@@ -687,9 +687,9 @@
         52.819371
       ],
       "featureCount": 42,
-      "bytesGzip": 119438,
+      "bytesGzip": 119468,
       "validCoverage": true,
-      "matchedCount": 32,
+      "matchedCount": 33,
       "fileName": "64.json"
     },
     {

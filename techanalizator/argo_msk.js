@@ -87,19 +87,30 @@ function matchDistrict(point, districts, registry) {
   };
 }
 
-function matchMunicipality(point, municipalities, registry) {
+function matchMunicipality(point, municipalities, registry, regionalMatches) {
   const matches = matchingFeatures(point,municipalities.features);
-  if (matches.length !== 1 || nearAdministrativeEdge(point,matches[0],municipalEdgeMargin)) return null;
-  const region = matches[0].properties;
+  if (!matches.length) return null;
+  const nearEdge = matches.length > 1 || nearAdministrativeEdge(point,matches[0],municipalEdgeMargin);
+  if (nearEdge && (regionalMatches.length !== 1 ||
+      nearAdministrativeEdge(point,regionalMatches[0],regionalEdgeMargin))) return null;
+  const region = nearEdge ? regionalMatches[0].properties : matches[0].properties;
   const entry = registry.regions[region.code];
   if (!entry?.zones?.length) return {state:"missing-rules",region,zoneOptions:[]};
   const zones = entry.zones.filter(item => item.status !== "no_listed_districts");
-  const districtZone = entry.districtZones?.[region.district];
-  const zone = zones.find(item => item.number === (districtZone ?? entry.allDistrictsZone));
-  const resolved = zone && !entry.projectionChoiceNeedsEvidence && !entry.excludedDistricts?.includes(region.district);
+  const zoneFor = ({properties: {code,district}}) => {
+    if (code !== region.code || entry.projectionChoiceNeedsEvidence || entry.excludedDistricts?.includes(district)) return;
+    const number = entry.districtZones?.[district] ?? entry.allDistrictsZone;
+    return zones.find(item => item.number === number);
+  };
+  const zone = zoneFor(matches[0]);
+  if (nearEdge) {
+    const nearby = municipalities.features.filter(feature =>
+      matches.includes(feature) || nearAdministrativeEdge(point,feature,municipalEdgeMargin));
+    if (nearby.length < 2 || !zone || nearby.some(feature => zoneFor(feature) !== zone)) return null;
+  }
   return {
-    state:resolved ? "matched" : "missing-zone",region,
-    zoneOptions:resolved ? [zone.title] : zones.map(item => item.title),sources:entry.sources || [],
+    state:zone ? "matched" : "missing-zone",region,
+    zoneOptions:zone ? [zone.title] : zones.map(item => item.title),sources:entry.sources || [],
     districtSource:municipalities.metadata?.sourceUrl,
     districtAttribution:"Справочные границы районов · © OpenStreetMap"
   };
@@ -110,7 +121,7 @@ export function resolveMsk(point, boundaries, registry, districts = {features:[]
   if (district) return district;
   const candidates = matchingFeatures(point,boundaries.features);
   if (!candidates.some(feature => feature.properties.reviewRequired)) {
-    const municipality = matchMunicipality(point,municipalities,registry);
+    const municipality = matchMunicipality(point,municipalities,registry,candidates);
     if (municipality) return municipality;
   }
   if (candidates.length !== 1) {
