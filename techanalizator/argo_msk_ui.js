@@ -169,12 +169,6 @@ async function lookup() {
 
 runButton.addEventListener("click",lookup);
 pointInput.addEventListener("input",hideResult);
-pointInput.addEventListener("keydown",event => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    lookup();
-  }
-});
 element("case-form").addEventListener("reset",hideResult);
 element("msk-copy").addEventListener("click",async () => {
   if (!last) return;

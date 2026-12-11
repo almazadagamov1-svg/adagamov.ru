@@ -63,14 +63,25 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#ac3127}
 .inline-link{font-size:.86rem}
 .msk-lookup{padding:15px 16px;margin:0 0 23px;border:1px solid #c6d4df;background:#f7fafc}
 .msk-lookup h3{margin:0 0 10px}
-.msk-input-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.msk-input-line{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px}
+.msk-input-line .field{flex:1 1 190px}
+.coordinate-actions{display:flex;flex-wrap:wrap;gap:8px}
 .msk-result{margin:14px 0 0;border-top:1px solid var(--rule);padding-top:12px}
 .msk-result strong{display:block;line-height:1.35}
 .msk-result p{margin:5px 0}
 .msk-result .tools{justify-content:flex-start;margin-top:8px}
 .msk-output{display:inline-block;font-size:.87rem;user-select:all;overflow-wrap:anywhere}
 .msk-sources{display:flex;flex-wrap:wrap;gap:3px 12px}
-@media(max-width:440px){.msk-input-line{grid-template-columns:1fr}.msk-input-line .btn{justify-self:start}}
+.water-results{display:grid;gap:10px;margin-top:8px}
+#water-lookup-status{margin-top:12px}
+#water-lookup-status.is-error{color:#a02119}
+.water-candidate{min-width:0;padding:12px 14px;border:1px solid var(--rule);background:var(--panel)}
+.water-candidate:first-of-type{border-left:3px solid var(--accent)}
+.water-candidate h4{margin:0;font-size:.95rem;overflow-wrap:anywhere}
+.water-candidate dl{display:grid;gap:5px 12px;grid-template-columns:auto minmax(0,1fr);margin:10px 0 0;font-size:.84rem;line-height:1.44}
+.water-candidate dt{color:var(--muted)}
+.water-candidate dd{margin:0;overflow-wrap:anywhere}
+.water-candidate code{font-size:.84rem}
 .pdf-upload{align-items:flex-start}
 .pdf-upload .btn{width:auto}
 .nspd-report{margin:0 0 24px;border:1px solid #c6d4df;background:#f7fafc}
@@ -160,12 +171,17 @@ footer p{margin:0}
         <h2 id="heading-object" tabindex="-1">Исходные данные</h2>
         <p class="lead">Возьмите место, задачу клиента и контур из ТЗ МОПа.</p>
         <section class="msk-lookup" id="msk-lookup" aria-labelledby="msk-heading">
-          <h3 id="msk-heading">МСК для АРГО</h3>
+          <h3 id="msk-heading">Поиск по координатам</h3>
           <div class="msk-input-line">
-            <label class="field">Координаты WGS‑84<input id="msk-point" type="text" maxlength="80" autocomplete="off" placeholder="52.502540, 39.913145" aria-describedby="msk-point-hint"></label>
-            <button type="button" class="btn primary" id="msk-run">Определить МСК</button>
+            <label class="field">Координаты WGS‑84<input id="msk-point" type="text" maxlength="80" autocomplete="off" placeholder="51.506324, 46.079544" aria-describedby="msk-point-hint"></label>
+            <div class="coordinate-actions">
+              <button type="button" class="btn primary" id="water-run" aria-controls="water-lookup-results">Найти водный объект</button>
+              <button type="button" class="btn" id="msk-run">Определить МСК</button>
+            </div>
           </div>
           <p class="hint" id="msk-point-hint">Укажите широту, затем долготу.</p>
+          <p class="hint" id="water-lookup-status" role="status" hidden></p>
+          <div class="water-results" id="water-lookup-results" aria-label="Варианты водного объекта" hidden></div>
           <p class="error" id="msk-error" role="alert" hidden></p>
           <div class="msk-result" id="msk-result" hidden>
             <strong id="msk-answer" role="status"></strong>
@@ -1076,6 +1092,7 @@ $("case-form").addEventListener("input",event => {
 });
 fill(example);
 </script>
-<script type="module" src="./argo_msk_ui.js?v=3"></script>
+<script type="module" src="./argo_msk_ui.js?v=water-1"></script>
+<script type="module" src="./water_lookup_ui.js?v=1"></script>
 </body>
 </html>
