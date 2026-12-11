@@ -1,5 +1,5 @@
 import {findRegions} from "./argo_msk.js?v=3";
-import {nearbyRivers} from "./river_lookup.js?v=1";
+import {nearbyRivers} from "./river_lookup.js?v=2";
 
 const hydroLayer = "https://services5.arcgis.com/caWDr9qv9f34KIAZ/arcgis/rest/services/HydroLAKES_Polygons/FeatureServer/0";
 const worldWaterLayer = "https://services2.arcgis.com/IsDCghZ73NgoYoz5/ArcGIS/rest/services/World_Water_Bodies_World/FeatureServer/0";
@@ -85,11 +85,16 @@ async function worldWaterByPoint(point, signal) {
   });
 }
 
-async function spatialWater(point, failures, signal) {
+async function spatialWater(point, regionLookup, failures, signal) {
   const hydro = await attempt("HydroLAKES",() => hydroByPoint(point,signal),failures,signal);
-  if (hydro?.some(feature => feature.label)) return hydro;
-  const world = await attempt("World Water Bodies",() => worldWaterByPoint(point,signal),failures,signal);
-  return world?.length ? world : hydro || world;
+  if (hydro?.some(feature => feature.label)) return {features:hydro,rivers:[]};
+  const [world,rivers] = await Promise.all([
+    attempt("World Water Bodies",() => worldWaterByPoint(point,signal),failures,signal),
+    regionLookup.then(rights => rights && !rights.regions.length ? [] :
+      attempt("Русла OpenStreetMap",() => nearbyRivers(point,{signal}),failures,signal)),
+  ]);
+  const features = world?.length ? world : hydro || world;
+  return {features,rivers:features?.some(feature => feature.label && feature.typeId) ? [] : rivers || []};
 }
 
 function proximity(point, {lon,lat}) {
@@ -184,10 +189,12 @@ async function searchCatalog(feature, rights, signal) {
     const words = normalizedName(right.name).split(" ");
     return words.map((_,start) => words.slice(start,start + wordCount).join(" "));
   }).find(phrase => /[а-я]/.test(phrase) && comparableName(phrase) === name);
-  const query = new URLSearchParams({q:localName || feature.label,page:"1",limit:"8"});
+  const query = new URLSearchParams({q:localName || feature.label,limit:"8"});
   const scoped = scopes.size === 1;
   if (scoped) query.set("wma_code",[...scopes][0]);
-  const data = await readJson(`${catalog}/api/search?${query}`,signal,scoped ? 18000 : 8000);
+  if (feature.kind === "river") query.set("type","21 - Река");
+  const timeout = feature.kind ? 25000 : scoped ? 18000 : 8000;
+  const data = await readJson(`${catalog}/api/search?${query}`,signal,timeout);
   if (!Array.isArray(data.results)) throw new Error("Не получен список записей водного реестра");
   return data.results.map(unpackCatalogRow).filter(row => row && nameMentions(row.name,name));
 }
@@ -212,7 +219,7 @@ async function riverCandidates(rivers, nearby, failures, signal) {
       if (card && (!card.type || matchesRiver(card) || river.name === "Водоток без названия")) return [card];
     }
     const matches = await attempt(`Каталог ГВР · ${river.name}`,
-      () => searchCatalog({label:river.name},nearby,signal),failures,signal);
+      () => searchCatalog({label:river.name,kind:river.kind},nearby,signal),failures,signal);
     return (matches || []).filter(matchesRiver).map(card => ({...card,...evidence,riverNameOnly:true}));
   }));
   return grouped.flat();
@@ -245,25 +252,23 @@ async function readWma(code, failures, signal) {
 export async function lookupWater(point, {signal} = {}) {
   signal?.throwIfAborted();
   const failures = [];
-  const [features,rights] = await Promise.all([
-    spatialWater(point,failures,signal),
-    attempt("Карта ГВР",() => nearbyRights(point,failures,signal),failures,signal),
+  const rightsLookup = attempt("Карта ГВР",() => nearbyRights(point,failures,signal),failures,signal);
+  const [{features,rivers},rights] = await Promise.all([
+    spatialWater(point,rightsLookup,failures,signal),rightsLookup,
   ]);
   const waterFeature = features?.length === 1 ? features[0] : null;
   const nearby = rights?.candidates || [];
   const expectedName = comparableName(waterFeature?.label);
-  const riverLookup = expectedName || (rights && !rights.regions.length) ? Promise.resolve([]) :
-    attempt("Русла OpenStreetMap",() => nearbyRivers(point,{signal}),failures,signal).then(rows => rows || []);
   const preferred = nearby.filter(candidate => nameMentions(candidate.name,expectedName));
   const regional = regionalCandidates(rights?.regional || [],preferred,expectedName);
   const confirmedAliases = Promise.all(regional.map(candidate => readCandidate(candidate,failures,signal)))
     .then(cards => cards.filter(candidate => candidate &&
       nameMentions(candidate.name,expectedName) && wmaFromCode(candidate.code) === candidate.wmaCode));
-  const [entries,nearbyCards,regionalCards,rivers,riverCards] = await Promise.all([
+  const [entries,nearbyCards,regionalCards,riverCards] = await Promise.all([
     confirmedAliases.then(cards => cards.length ? [] :
       attempt("Поиск по каталогу ГВР",() => searchCatalog(waterFeature,nearby,signal),failures,signal)),
     Promise.all((preferred.length ? preferred : nearby).map(candidate => readCandidate(candidate,failures,signal))),
-    confirmedAliases,riverLookup,riverLookup.then(rows => riverCandidates(rows,nearby,failures,signal)),
+    confirmedAliases,riverCandidates(rivers,nearby,failures,signal),
   ]);
   const candidatesByCode = new Map([...nearbyCards,...regionalCards].map(candidate => [candidate.code,candidate]));
   for (const entry of entries || []) {
@@ -277,7 +282,7 @@ export async function lookupWater(point, {signal} = {}) {
       distanceMeters:card.distanceMeters,geometrySourceUrl:card.geometrySourceUrl} : card);
   }
   const allCandidates = [...candidatesByCode.values()];
-  const namedCandidates = allCandidates.filter(candidate => nameMentions(candidate.name,expectedName));
+  const namedCandidates = allCandidates.filter(candidate => candidate.evidence === "river-line" || nameMentions(candidate.name,expectedName));
   const candidates = namedCandidates.length ? namedCandidates : allCandidates;
   const geometryMatches = candidates.filter(candidate => waterFeature && expectedName &&
     comparableName(candidate.name) === expectedName && agreesWithHydroType(waterFeature,candidate.type));

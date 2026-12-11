@@ -1,5 +1,5 @@
 import {parseCoordinates} from "./argo_msk.js?v=3";
-import {lookupWater} from "./water_lookup.js?v=2";
+import {lookupWater} from "./water_lookup.js?v=3";
 import {findWaterAuthority,WATER_AUTHORITY_DIRECTORY_URL} from "./water_authority.js?v=1";
 
 const pointInput = document.getElementById("msk-point");
@@ -91,6 +91,7 @@ function render(result, point) {
   else if (waterFeatures?.length) link(links,"Контуры водоёмов",waterFeatures[0].sourceUrl);
   link(links,sourceDate ? `Карта ГВР · ${sourceDate.split("-").reverse().join(".")}` : "Карта ГВР",mapUrl);
   link(links,"Поиск в каталоге ГВР",catalogUrl);
+  if (rivers?.length) link(links,"© OpenStreetMap contributors","https://www.openstreetmap.org/copyright");
   if (!candidates.length) {
     const {latitude,longitude} = point;
     link(links,"Точка на OpenStreetMap",`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`);

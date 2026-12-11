@@ -131,6 +131,7 @@ jobs:
           test -s _site/techanalizator/pdf_vendor/pdf.worker.min.mjs
           install -m 0644 techanalizator/argo_msk.js techanalizator/argo_msk_ui.js techanalizator/msk_zones.json _site/techanalizator/
           install -m 0644 techanalizator/water_lookup.js techanalizator/water_lookup_ui.js techanalizator/water_authority.js techanalizator/river_lookup.js _site/techanalizator/
+          install -m 0644 techanalizator/river_vector_tile.js techanalizator/river_vector_tile_vendor.mjs techanalizator/river_vector_tile_vendor.LICENSE.txt _site/techanalizator/
           printf '%s  %s\n' 'd1a9abbb9e49e49d38e758d52c54eab090b6327bb2d37e5f2d76b811fd96d379' 'techanalizator/msk_boundaries.json.gz' | sha256sum -c -
           gzip -dc techanalizator/msk_boundaries.json.gz > _site/techanalizator/msk_boundaries.json
           test -s _site/techanalizator/msk_boundaries.json

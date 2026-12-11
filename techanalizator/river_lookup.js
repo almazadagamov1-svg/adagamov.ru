@@ -1,3 +1,5 @@
+import {namedWaterwayLines} from "./river_vector_tile.js";
+
 const overpassUrl = "https://maps.mail.ru/osm/tools/overpass/api/interpreter";
 const radiusMeters = 150;
 const gvrCodePattern = /^\d{20,23}$/;
@@ -46,6 +48,10 @@ function candidatesFromWays(point, elements) {
       source:"OpenStreetMap",sourceUrl:`https://www.openstreetmap.org/way/${element.id}`,
     });
   }
+  return deduplicate(results);
+}
+
+function deduplicate(results) {
   const nameKey = candidate => `${candidate.kind}:${candidate.name.toLowerCase().replaceAll("ё","е")}`;
   const codedNames = new Set(results.filter(candidate => candidate.code).map(nameKey));
   const candidates = new Map();
@@ -57,10 +63,24 @@ function candidatesFromWays(point, elements) {
   return [...candidates.values()].slice(0,5);
 }
 
+function candidatesFromTiles(point, lines) {
+  const {latitude,longitude} = point;
+  const sourceUrl = `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`;
+  return deduplicate(lines.map(line => ({name:line.name,kind:line.kind,code:null,id:null,
+    distanceMeters:distanceToLine(point,line.geometry),source:"OpenStreetMap",sourceUrl}))
+    .filter(candidate => Number.isFinite(candidate.distanceMeters) && candidate.distanceMeters <= radiusMeters));
+}
+
 export async function nearbyRivers(point, {signal} = {}) {
   const {latitude,longitude} = point;
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
     throw new Error("Проверьте координаты WGS‑84");
+  }
+  try {
+    const fromTiles = candidatesFromTiles(point,await namedWaterwayLines(point,radiusMeters,signal));
+    if (fromTiles.length) return fromTiles;
+  } catch {
+    signal?.throwIfAborted();
   }
   const search = `[out:json][timeout:8];way(around:${radiusMeters},${latitude},${longitude})[waterway~"^(river|stream|canal)$"];out geom;`;
   const timeout = AbortSignal.timeout(20000);
