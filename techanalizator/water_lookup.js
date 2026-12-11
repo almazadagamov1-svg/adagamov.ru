@@ -1,4 +1,5 @@
 import {findRegions} from "./argo_msk.js?v=3";
+import {nearbyRivers} from "./river_lookup.js?v=1";
 
 const hydroLayer = "https://services5.arcgis.com/caWDr9qv9f34KIAZ/arcgis/rest/services/HydroLAKES_Polygons/FeatureServer/0";
 const worldWaterLayer = "https://services2.arcgis.com/IsDCghZ73NgoYoz5/ArcGIS/rest/services/World_Water_Bodies_World/FeatureServer/0";
@@ -196,9 +197,25 @@ async function readCandidate(candidate, failures, signal) {
     const data = await readJson(`${catalog}/api/object/${candidate.code}`,signal);
     const result = unpackCatalogRow(data.result);
     if (!result || result.code !== candidate.code) throw new Error("Карточка по этому коду не найдена");
-    return {...result,evidence:candidate.evidence,distanceMeters:candidate.distanceMeters};
+    return {...result,evidence:candidate.evidence,distanceMeters:candidate.distanceMeters,geometrySourceUrl:candidate.geometrySourceUrl};
   },failures,signal);
-  return result || (candidate.evidence === "nearby-right" ? candidate : null);
+  return result || (["nearby-right","river-line"].includes(candidate.evidence) ? candidate : null);
+}
+
+async function riverCandidates(rivers, nearby, failures, signal) {
+  const grouped = await Promise.all(rivers.map(async river => {
+    const evidence = {evidence:"river-line",distanceMeters:river.distanceMeters,geometrySourceUrl:river.sourceUrl};
+    const name = comparableName(river.name);
+    const matchesRiver = card => /река|ручей|канал|водоток/i.test(card.type || "") && nameMentions(card.name,name);
+    if (codePattern.test(river.code || "")) {
+      const card = await readCandidate({code:river.code,name:river.name,sourceUrl:river.sourceUrl,...evidence},failures,signal);
+      if (card && (!card.type || matchesRiver(card) || river.name === "Водоток без названия")) return [card];
+    }
+    const matches = await attempt(`Каталог ГВР · ${river.name}`,
+      () => searchCatalog({label:river.name},nearby,signal),failures,signal);
+    return (matches || []).filter(matchesRiver).map(card => ({...card,...evidence,riverNameOnly:true}));
+  }));
+  return grouped.flat();
 }
 
 function regionalCandidates(rows, nearby, expectedName) {
@@ -235,21 +252,29 @@ export async function lookupWater(point, {signal} = {}) {
   const waterFeature = features?.length === 1 ? features[0] : null;
   const nearby = rights?.candidates || [];
   const expectedName = comparableName(waterFeature?.label);
+  const riverLookup = expectedName || (rights && !rights.regions.length) ? Promise.resolve([]) :
+    attempt("Русла OpenStreetMap",() => nearbyRivers(point,{signal}),failures,signal).then(rows => rows || []);
   const preferred = nearby.filter(candidate => nameMentions(candidate.name,expectedName));
   const regional = regionalCandidates(rights?.regional || [],preferred,expectedName);
   const confirmedAliases = Promise.all(regional.map(candidate => readCandidate(candidate,failures,signal)))
     .then(cards => cards.filter(candidate => candidate &&
       nameMentions(candidate.name,expectedName) && wmaFromCode(candidate.code) === candidate.wmaCode));
-  const [entries,nearbyCards,regionalCards] = await Promise.all([
+  const [entries,nearbyCards,regionalCards,rivers,riverCards] = await Promise.all([
     confirmedAliases.then(cards => cards.length ? [] :
       attempt("Поиск по каталогу ГВР",() => searchCatalog(waterFeature,nearby,signal),failures,signal)),
     Promise.all((preferred.length ? preferred : nearby).map(candidate => readCandidate(candidate,failures,signal))),
-    confirmedAliases,
+    confirmedAliases,riverLookup,riverLookup.then(rows => riverCandidates(rows,nearby,failures,signal)),
   ]);
   const candidatesByCode = new Map([...nearbyCards,...regionalCards].map(candidate => [candidate.code,candidate]));
   for (const entry of entries || []) {
     const existing = candidatesByCode.get(entry.code);
     candidatesByCode.set(entry.code,{...entry,distanceMeters:existing?.distanceMeters ?? null});
+  }
+  for (const card of riverCards) {
+    const existing = candidatesByCode.get(card.code);
+    if (existing?.evidence === "river-line") continue;
+    candidatesByCode.set(card.code,existing && !card.type ? {...existing,evidence:card.evidence,
+      distanceMeters:card.distanceMeters,geometrySourceUrl:card.geometrySourceUrl} : card);
   }
   const allCandidates = [...candidatesByCode.values()];
   const namedCandidates = allCandidates.filter(candidate => nameMentions(candidate.name,expectedName));
@@ -258,18 +283,25 @@ export async function lookupWater(point, {signal} = {}) {
     comparableName(candidate.name) === expectedName && agreesWithHydroType(waterFeature,candidate.type));
   const identified = geometryMatches.length === 1 ? geometryMatches[0] : null;
   const ordered = [...candidates].sort((a,b) => Number(b === identified) - Number(a === identified) ||
+    Number(b.evidence === "river-line") - Number(a.evidence === "river-line") ||
     Number(b.evidence === "catalog-match") - Number(a.evidence === "catalog-match") ||
     (a.distanceMeters ?? Infinity) - (b.distanceMeters ?? Infinity));
   const codes = [...new Set(ordered.map(candidate => candidate.wmaCode).filter(code => wmaPattern.test(code)))];
   const wmas = await Promise.all(codes.map(code => readWma(code,failures,signal)));
   const wmaFor = code => wmas.find(wma => wma?.code === code) || null;
+  const regionKeys = new Set((rights?.regions || []).map(normalizedName));
+  const visible = ordered.filter(candidate => {
+    const subjects = wmaFor(candidate.wmaCode)?.subjects || [];
+    return !candidate.riverNameOnly || !regionKeys.size || !subjects.length ||
+      subjects.some(subject => regionKeys.has(normalizedName(subject)));
+  });
   const selectedWma = identified?.wmaCode || (codes.length === 1 ? codes[0] : null);
   signal?.throwIfAborted();
   return {
-    status:identified ? "identified" : candidates.length || features?.length ? "candidates" :
+    status:identified ? "identified" : visible.length || features?.length || rivers.length ? "candidates" :
       failures.length ? "unavailable" : "not-found",
-    waterFeature,waterFeatures:features || [],sourceDate:rights?.sourceDate || null,regions:rights?.regions || [],
-    candidates:ordered.map(candidate => ({...candidate,wma:wmaFor(candidate.wmaCode),
+    waterFeature,waterFeatures:features || [],rivers,sourceDate:rights?.sourceDate || null,regions:rights?.regions || [],
+    candidates:visible.map(candidate => ({...candidate,wma:wmaFor(candidate.wmaCode),
       evidence:candidate === identified ? "geometry-catalog" : candidate.evidence})),
     wma:wmaFor(selectedWma),failures,
   };

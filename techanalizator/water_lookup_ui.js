@@ -1,5 +1,5 @@
 import {parseCoordinates} from "./argo_msk.js?v=3";
-import {lookupWater} from "./water_lookup.js?v=1";
+import {lookupWater} from "./water_lookup.js?v=2";
 import {findWaterAuthority,WATER_AUTHORITY_DIRECTORY_URL} from "./water_authority.js?v=1";
 
 const pointInput = document.getElementById("msk-point");
@@ -59,11 +59,13 @@ function renderCandidate(candidate, result, region) {
     "geometry-catalog":"Совпадает с водоёмом в справочном слое",
     "nearby-right":"Код встречается в соседнем водопользовании",
     "regional-record":"Название и ВХУ совпадают с записью в региональной выгрузке ГВР",
-    "catalog-match":"Другая запись в каталоге для этого водоёма"
+    "catalog-match":"Другая запись в каталоге для этого водоёма",
+    "river-line":"Рядом с руслом по OpenStreetMap"
   }[candidate.evidence];
   const details = [candidate.type,evidence];
   if (Number.isFinite(candidate.distanceMeters)) {
-    details.push(`до точки записи на карте ГВР ${Math.round(candidate.distanceMeters).toLocaleString("ru-RU")} м`);
+    const reference = candidate.evidence === "river-line" ? "до оси русла" : "до точки записи на карте ГВР";
+    details.push(`${reference} ${Math.round(candidate.distanceMeters).toLocaleString("ru-RU")} м`);
   }
   if (details.some(Boolean)) append(card,"p",details.filter(Boolean).join(" · "),"hint");
   const fields = append(card,"dl");
@@ -72,12 +74,14 @@ function renderCandidate(candidate, result, region) {
   if (wma?.basinName) field(fields,"Округ",wma.basinName);
   field(fields,"БВУ",authority?.name || "Уточнить по справочнику Росводресурсов",authority?.url || WATER_AUTHORITY_DIRECTORY_URL);
   if (authority?.departmentName) field(fields,"Отдел",authority.departmentName,authority.departmentUrl);
+  if (candidate.geometrySourceUrl) link(append(card,"p",null,"hint"),"Русло на карте",candidate.geometrySourceUrl);
 }
 
-function render(result) {
-  const {candidates,waterFeature,waterFeatures,sourceDate,regions,failures} = result;
+function render(result, point) {
+  const {candidates,waterFeature,waterFeatures,rivers,sourceDate,regions,failures} = result;
   if (candidates.length > 1) showStatus(`Вариантов ГВР — ${candidates.length}. Сверьте нужную запись перед использованием.`);
   else if (candidates.length === 1) showStatus(result.status === "identified" ? "Найден водный объект и запись ГВР." : "Найдена возможная запись ГВР. Сверьте принадлежность точки к объекту.");
+  else if (rivers?.length) showStatus("На карте есть русло рядом. Сверьте запись в каталоге ГВР.");
   else showStatus(result.status === "unavailable" ? "Часть источников недоступна. Повторите поиск позже или проверьте точку на карте." : "По доступным источникам запись ГВР не найдена.");
 
   const region = regions.length === 1 ? regions[0] : undefined;
@@ -87,7 +91,15 @@ function render(result) {
   else if (waterFeatures?.length) link(links,"Контуры водоёмов",waterFeatures[0].sourceUrl);
   link(links,sourceDate ? `Карта ГВР · ${sourceDate.split("-").reverse().join(".")}` : "Карта ГВР",mapUrl);
   link(links,"Поиск в каталоге ГВР",catalogUrl);
+  if (!candidates.length) {
+    const {latitude,longitude} = point;
+    link(links,"Точка на OpenStreetMap",`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`);
+  }
   if (waterFeature && !candidates.length) append(results,"p",`По справочному контуру — ${waterFeature.name}.`,"hint");
+  if (!candidates.length) for (const river of rivers || []) {
+    const distance = Math.round(river.distanceMeters).toLocaleString("ru-RU");
+    link(append(results,"p",null,"hint"),`${river.name} · до оси русла ${distance} м`,river.sourceUrl);
+  }
   if (waterFeatures?.length > 1) {
     append(results,"p",`Точка пересекает несколько справочных контуров. ${waterFeatures.map(feature => feature.name).join(", ")}.`,"hint");
   }
@@ -115,7 +127,7 @@ async function run() {
   showStatus("Ищу водный объект по карте и каталогу ГВР…");
   try {
     const result = await lookupWater(point,{signal:request.signal});
-    if (pending === request) render(result);
+    if (pending === request) render(result,point);
   } catch {
     if (pending === request) showStatus("Поиск не завершился. Повторите попытку.",true);
   } finally {
