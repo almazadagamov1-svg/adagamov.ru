@@ -58,7 +58,9 @@ try{
   await until(async()=>{const r=await fetch(`${site}/release.json`);return r.ok;},10000,"local static site");
   await send("Page.navigate",{url:`${site}/karta-gvr/`});
   await until(()=>evaluate("Boolean(document.querySelector('.leaflet-container .leaflet-map-pane')) && Boolean(document.querySelector('.explorer-search-box input'))"),45000,"GVR map hydration");
-  await until(()=>evaluate("Boolean(document.querySelector('.explorer-top-stats b')?.textContent.replace(/[^0-9]/g,'').includes('51518'))"),30000,"current GVR overview");
+  const currentManifest=JSON.parse(await readFile("_site/data/gvr/map/manifest.json","utf8"));
+  const total=String(currentManifest.counts.sourceRecords);
+  await until(()=>evaluate("Boolean(document.querySelector('.explorer-top-stats b')?.textContent.replace(/[^0-9]/g,'').includes("+JSON.stringify(total)+"))"),30000,"current GVR overview");
   const legend=await evaluate("document.querySelector('.explorer-map-legend').textContent");
   assert.ok(!legend.includes("Водоканал")&&!legend.includes("Торги"),legend);
   assert.match(legend,/Координаты|координаты/);

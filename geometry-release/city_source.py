@@ -125,12 +125,36 @@ def concordance(site, *, source_date='2026-11-19', source_sha=SOURCE_SHA, record
             assert len(legacy) == len(index['records']) and legacy.keys() <= tiles.keys()
         else:
             assert index['sourceSha256'] == source_sha
-            assert index['schema'] == 4 and index['counts'] == map_['counts']['inference']
+            assert index['schema'] == 4 and index['counts'] == map_['counts'].get('baseInference', map_['counts']['inference'])
             assert map_['displayReconstruction']['sourceGeometryChanged'] is False
             assert all(map_['displayReconstruction'][k] == index[k] for k in (
                 'engineSha256', 'reassemblySha256', 'registrySha256', 'wgsSectionsSha256'))
             display = dict(index['records'])
             assert len(display) == len(index['records']) and display.keys() <= tiles.keys()
+    reviewed_ref = map_['files'].get('reviewedInference')
+    if reviewed_ref:
+        reviewed = read(public_file(site, reviewed_ref['file']), reviewed_ref)
+        review = map_['displayReconstruction']['closedLineReview']
+        assert reviewed['sourceSha256'] == source_sha
+        assert reviewed['schema'] == 4 and reviewed['spatialClaim'] is False
+        assert reviewed['closedLineReview'] == review
+        assert review['baselineInferenceSha256'] == map_['files']['reassembledInference']['sha256']
+        assert review['sourceGeometryChanged'] is False and review['spatialClaim'] is False
+        assert reviewed['counts'] == map_['counts']['inference']
+        assert all(reviewed[k] == index[k] for k in ('engineSha256', 'reassemblySha256', 'registrySha256', 'wgsSectionsSha256'))
+        richer = dict(reviewed['records'])
+        assert len(richer) == len(reviewed['records']) and richer.keys() <= tiles.keys()
+        def polygons(records):
+            return {(rid, gi): [e for e in entries if e[0] == gi and e[1] == 'P']
+                    for rid, entries in records.items()
+                    for gi in {e[0] for e in entries if e[1] == 'P'}}
+        before, after = polygons(display), polygons(richer)
+        assert all(after[k] == value for k, value in before.items())
+        assert len(before) == review['previousPolygonGroups']
+        assert len(after) == review['polygonGroups'] == len(before) + review['newRecords']
+        assert reviewed['counts']['presentationPolygon'] == sum(map(len, after.values()))
+    else:
+        assert 'baseInference' not in map_['counts']
     return source, map_, tiles, unresolved, hint_rows, search, display, legacy
 
 

@@ -1,22 +1,28 @@
 {
   "schema": 1,
-  "releaseId": "90ed6b4ac66f73b4",
-  "gvrSourceDate": "2026-11-19",
-  "gvrSourceSha256": "82236a04b36f2a26a6c32f62d7f6334b46b9b7dc071a10d71f8dc4395ec75b0e",
+  "releaseId": "c954fef31938d77f",
+  "gvrSourceDate": "2026-12-17",
+  "gvrSourceSha256": "e122ff9cd9a080a33272984c991d8ef7dfc0b4041eef75054a3ef53846e2e633",
   "torgiSnapshotDate": "2026-10-01",
   "sourceRepository": "almazadagamov1-svg/water-area-check",
-  "sourceCommit": "d1502815dbdc024c9478847d4122e082a352d206",
-  "archiveSha256": "b02c8fef40b89b6510e788d9f50fb35714a9a864f68251cca791bd1199c99d5f",
-  "archiveBytes": 29976048,
-  "parts": 58,
+  "sourceCommit": "9fb0ce07800567add68a393be2b586e110fbf9b7",
+  "archiveSha256": "e4f0bbdd50bea7cbbbd6a2a23f398d708c7c5572cdcb28a12b8f37d4122d257c",
+  "archiveBytes": 30563403,
+  "parts": 59,
   "gvrCounts": {
-    "sourceRecords": 51394,
-    "records": 51393,
+    "sourceRecords": 51799,
+    "records": 51798,
     "duplicatesSuppressed": 1,
-    "pass": 47822,
-    "hints": 3571,
+    "pass": 48203,
+    "hints": 3595,
     "regions": 89,
-    "sourceTiles": 1798
+    "sourceTiles": 1796
+  },
+  "sourceQuality": {
+    "invalidInn": 170,
+    "missingPlace": 823,
+    "missingWaterObject": 9,
+    "duplicateRows": 1
   },
   "torgiCounts": {
     "snapshotDate": "2026-10-01",
@@ -24,5 +30,32 @@
     "pass": 171,
     "review": 50,
     "unresolved": 7
-  }
+  },
+  "history": {
+    "path": "data/archives/kazan-vodokanal-2026-10-22.json",
+    "bytes": 274695,
+    "sha256": "43d6e87801edb77eb11c492d34c77366d1d3102576a1725617b05ba88f86baad",
+    "sourceDate": "2026-10-22",
+    "sourceSha256": "a59a22d8fe99f31fdc2571d78df1b356be8f0aec0e0ab4280066e1e0574c19ff",
+    "sourceRelease": "114640d1913f8fe1",
+    "records": 15,
+    "parts": {
+      "multi_point": 7,
+      "polygon": 9,
+      "line": 35,
+      "point": 5
+    }
+  },
+  "displayPolygonParts": 6054,
+  "closedLineReview": {
+    "carried": 2265,
+    "absent": 44,
+    "changedOrNonunique": 2,
+    "previous": 2311
+  },
+  "spikeReview": {
+    "recordsCarried": 142,
+    "previous": 145
+  },
+  "reviewedInferenceSha256": "c3c89bbc65e1e1880be6b1c32a426e40b258e7a770fc0bc55966aa44573134e8"
 }

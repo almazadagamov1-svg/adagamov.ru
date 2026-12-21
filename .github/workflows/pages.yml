@@ -158,8 +158,10 @@ jobs:
         timeout-minutes: 3
         run: |
           set -euo pipefail
-          # Run only for this historical UI overlay, not unrelated source releases.
-          if [ "$(cat release/pages-release.sha256)" != "61087ab58f9a42766bedfb063168a5cf3441ee9263bc38b9523b0a60b0381aa0" ]; then exit 0; fi
+          # Run for the verified source-bound GVR snapshot, as well as the historical UI overlay.
+          sha="$(cat release/pages-release.sha256)"
+          snapshot_sha="$(python -c 'import json; print(json.load(open("geometry-release/gvr-snapshot.json"))["archive"]["sha256"])')"
+          if [ "$sha" != "$snapshot_sha" ] && [ "$sha" != "61087ab58f9a42766bedfb063168a5cf3441ee9263bc38b9523b0a60b0381aa0" ]; then exit 0; fi
           node --version
           command -v google-chrome
           node geometry-release/ui-2026-12-10/browser-check.mjs
@@ -236,6 +238,46 @@ jobs:
               except Exception as e:
                   error=e
                   print('Live check attempt',i+1,repr(e),flush=True)
+                  time.sleep(8)
+          else: raise SystemExit('Live verification failed: '+repr(error))
+          PY
+      - name: Verify the new GVR snapshot on the live domain
+        shell: bash
+        timeout-minutes: 4
+        run: |
+          python - <<'PY'
+          import hashlib,json,time,urllib.request
+          from pathlib import Path
+          snapshot=json.loads(Path('geometry-release/gvr-snapshot.json').read_text())
+          if hashlib.sha256(Path('/tmp/pages-release.tar.gz').read_bytes()).hexdigest()!=snapshot['archive']['sha256']:
+              print('Not a snapshot release')
+              raise SystemExit(0)
+          root='https://adagamov.ru'
+          site=Path('_site')
+          def get(path):
+              req=urllib.request.Request(root+'/'+path+'?release='+snapshot['release']['releaseId']+'&t='+str(time.time_ns()),headers={'Cache-Control':'no-cache','User-Agent':'GVR-release-verification/1.0'})
+              with urllib.request.urlopen(req,timeout=15) as response:return response.read()
+          error=None
+          for i in range(10):
+              try:
+                  assert json.loads(get('release.json'))==snapshot['release']
+                  for path in ('karta-gvr/index.html','data/gvr/manifest.json','data/gvr/map/manifest.json','data/verification.json','data/archives/kazan-vodokanal-2026-10-22.json','data/torgi/map/manifest.json'):
+                      assert hashlib.sha256(get(path)).digest()==hashlib.sha256((site/path).read_bytes()).digest(),path
+                  index=json.loads((site/'data/gvr/map/manifest.json').read_bytes())
+                  ref=index['files'].get('reviewedInference')
+                  if ref:
+                      body=get(ref['file'].lstrip('/'))
+                      assert len(body)==ref['bytes'] and hashlib.sha256(body).hexdigest()==ref['sha256']
+                  search=index['files']['searchShards']
+                  for key in sorted(search)[::max(1,len(search)//4)]:
+                      ref=search[key]
+                      body=get(ref['file'].lstrip('/'))
+                      assert len(body)==ref['bytes'] and hashlib.sha256(body).hexdigest()==ref['sha256']
+                  print('LIVE VERIFIED', snapshot['release'],snapshot['counts'])
+                  break
+              except Exception as e:
+                  error=e
+                  print('Live verification attempt',i+1,repr(e),flush=True)
                   time.sleep(8)
           else: raise SystemExit('Live verification failed: '+repr(error))
           PY
