@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "archive": {
-    "bytes": 30973695,
-    "sha256": "52f0161b98e4288102c7773518cb0517397f7b58a94555f0f477d5d727707d60"
+    "bytes": 31150471,
+    "sha256": "402ac84731f812698776fbd2cecebe87a0cd0bd8614995bf56d715181271e90b"
   },
   "release": {
     "schema": 1,
-    "releaseId": "0a56161c0621b110",
+    "releaseId": "2699c3efa0e6c038",
     "gvrSourceDate": "2026-12-17",
     "gvrSourceSha256": "e122ff9cd9a080a33272984c991d8ef7dfc0b4041eef75054a3ef53846e2e633",
     "torgiSnapshotDate": "2026-10-01"

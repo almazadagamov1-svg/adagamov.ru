@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "releaseId": "0a56161c0621b110",
+  "releaseId": "2699c3efa0e6c038",
   "gvrSourceDate": "2026-12-17",
   "gvrSourceSha256": "e122ff9cd9a080a33272984c991d8ef7dfc0b4041eef75054a3ef53846e2e633",
   "torgiSnapshotDate": "2026-10-01",
   "sourceRepository": "almazadagamov1-svg/water-area-check",
-  "sourceCommit": "13413ace873297600be35fad75fcba3c01be9ef9",
-  "archiveSha256": "52f0161b98e4288102c7773518cb0517397f7b58a94555f0f477d5d727707d60",
-  "archiveBytes": 30973695,
+  "sourceCommit": "cab42491c89132adce86a0f26a0e265496b56770",
+  "archiveSha256": "402ac84731f812698776fbd2cecebe87a0cd0bd8614995bf56d715181271e90b",
+  "archiveBytes": 31150471,
   "parts": 60,
   "gvrCounts": {
     "sourceRecords": 51799,
@@ -70,29 +70,45 @@
   "coordinateReview": {
     "sourceDate": "2026-12-17",
     "sourceSha256": "e122ff9cd9a080a33272984c991d8ef7dfc0b4041eef75054a3ef53846e2e633",
-    "records": 920,
+    "records": 1374,
     "counts": {
       "pairs": 228,
-      "degrees": 4,
       "msk": 91,
-      "history": 597
+      "history": 597,
+      "degrees": 4,
+      "vertex": 6,
+      "power": 3,
+      "options": 36,
+      "prior": 51,
+      "repair": 99,
+      "local": 259
     },
-    "regions": 73,
+    "regions": 78,
     "files": [
       {
-        "url": "/data/recovery/review-d2b60c8da57d6a84.json",
-        "sha256": "d2b60c8da57d6a843ba72f13074a80febc10191a725cc1d392dbc65557d5d436",
-        "count": 344
+        "url": "/data/recovery/review-9fe7f2e5518c4a59.json",
+        "sha256": "9fe7f2e5518c4a59d70af95a065b248fac21f43d1778ea830a7ca4603d02ec0d",
+        "count": 173
       },
       {
-        "url": "/data/recovery/review-d99ee71e620c17db.json",
-        "sha256": "d99ee71e620c17dbd2215af0c6cdf5b6451a9f9fa6ba6602b4b8baa675dc52bf",
-        "count": 461
+        "url": "/data/recovery/review-a779c0316da480a8.json",
+        "sha256": "a779c0316da480a81267a7f6cc456b354eef16ddd23353c47a6a4c6d881eb7d7",
+        "count": 332
       },
       {
-        "url": "/data/recovery/review-c7f37c72a713590b.json",
-        "sha256": "c7f37c72a713590b580b9f4c061244cb61d98e5ff2178ea9f068e316c29a9c92",
-        "count": 115
+        "url": "/data/recovery/review-af353bb149451885.json",
+        "sha256": "af353bb149451885608080a5bed711a895a7b1bdac0ded85f52edbfe85c23577",
+        "count": 242
+      },
+      {
+        "url": "/data/recovery/review-89261ace02d7843c.json",
+        "sha256": "89261ace02d7843ce8b8f93c09dd6deccf596163a5e3b1b5f22d370fb4b9fd1e",
+        "count": 407
+      },
+      {
+        "url": "/data/recovery/review-0b8d5eaea29b50a6.json",
+        "sha256": "0b8d5eaea29b50a62699c33487db9c3b19ec48cb12de1aa5af8dd909a0e3945e",
+        "count": 220
       }
     ],
     "spatialClaim": false

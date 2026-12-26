@@ -174,8 +174,14 @@ try{
   assert.equal(review[2],0);
   assert.ok(review[4]>=0&&review[3]<=review[6]+1&&review[5]<=review[6]+1,JSON.stringify(review.slice(3)));
   assert.match(review[7],/gvrReview=43472/);
+  const changed=async (n,raw=false)=>until(()=>evaluate("document.querySelectorAll('.rv-detail li').length==="+n+"&&document.querySelectorAll('.leaflet-recovery-review-pane .rv-new-point').length==="+(raw?0:1)),9000,"original and restored points");
+  await changed(4);
+  await evaluate("document.querySelector('.rv-tabs button:first-child').click()");
+  await changed(3,true);
+  await evaluate("document.querySelector('.rv-tabs button:last-child').click()");
+  await changed(4);
   await evaluate("document.querySelector('[aria-label=\"К списку сверки\"]').click()");
-  await until(()=>evaluate("document.querySelector('.rv-list [role=status]')?.textContent==='Найдено 67'"),5000,"isolated 67-record Tatarstan catalog");
+  await until(()=>evaluate("document.querySelector('.rv-list [role=status]')?.textContent==='Найдено 98'"),5000,"isolated 67-record Tatarstan catalog");
   await evaluate("(()=>{const input=document.querySelector('.rv-list input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'44512');input.dispatchEvent(new Event('input',{bubbles:true}));})()");
   await until(()=>evaluate("document.querySelectorAll('.rv-entry').length===1"),5000,"single historical reference");
   await evaluate("document.querySelector('.rv-entry').click()");
@@ -188,7 +194,22 @@ try{
   await drawn(44271);
   assert.match(await evaluate("document.querySelector('.rv-detail').textContent"),/1297454 м/);
   assert.equal(await evaluate("document.querySelectorAll('.rv-detail li').length"),4);
-  console.log("BROWSER RECOVERY VERIFIED: mobile, retained KML restrictions, RT 67, 43472, archive 44512 and deep link 44271");
+  await send("Page.navigate",{url:site+"/karta-gvr/?gvrReview=43029&sheet=2026-12-17"});
+  await drawn(43029);await changed(11);
+  await evaluate("document.querySelector('.rv-tabs button:first-child').click()");
+  await changed(11,true);
+  await send("Page.navigate",{url:site+"/karta-gvr/?gvrReview=43491&sheet=2026-12-17"});
+  await drawn(43491);await changed(77,true);
+  assert.equal(await evaluate("document.querySelectorAll('.rv-compare option').length"),4);
+  const pickVariant=async i=>evaluate("(()=>{const e=document.querySelector('.rv-compare select');e.value='"+i+"';e.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await pickVariant(0);await changed(78);
+  const pos=await evaluate("document.querySelector('.rv-edited').textContent");
+  await pickVariant(1);await until(()=>evaluate("document.querySelector('.rv-edited')?.textContent!=="+JSON.stringify(pos)),7500,"select alternative");
+  await changed(78);
+  await pickVariant("raw");await changed(77,true);
+  assert.equal(await evaluate("document.querySelectorAll('.record-kml-export').length"),0);
+  console.log("COMPARE VERIFIED: mobile original vs proposed 43472, 43029 vertex, 43491 alternatives and reset");
+  console.log("BROWSER RECOVERY VERIFIED: mobile, retained KML restrictions, RT 98, 43472, archive 44512 and deep link 44271");
 }catch(error){
   if(socket?.readyState===WebSocket.OPEN){
     const state=await evaluate("(function(){return {map:!!document.querySelector('.leaflet-map-pane'),historical:!!document.querySelector('.leaflet-historical-source-geometry-pane canvas'),card:document.querySelector('.record-card-head')?.textContent,hitCount:document.querySelectorAll('.hit-inspector-row').length,layer:document.querySelector('.explorer-load-state')?.textContent,legend:document.querySelector('.explorer-map-legend')?.textContent};})()").catch(()=>null);
