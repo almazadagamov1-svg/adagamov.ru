@@ -163,6 +163,32 @@ try{
   assert.match(held.reason,/пар координат — 4.*точек — 3/);
   assert.equal(held.kml,true);
   console.log("BROWSER VERIFIED: missing fourth point explained and unsafe KML disabled");
+  // Review only. The original card remains non-exportable.
+  await evaluate("document.querySelector('.rv-card-launch').click()");
+  const drawn = async n=>until(()=>evaluate("document.querySelector('.rv-head')?.textContent.includes('"+n+"') && document.querySelectorAll('.leaflet-recovery-review-pane svg path').length>0"),18000,"separate review layer "+n);
+  await drawn(43472);
+  const review = await evaluate("(()=>{const box=document.querySelector('.gvr-recovery'); const d=box.getBoundingClientRect();return [box.textContent,document.querySelectorAll('.rv-detail li').length,document.querySelectorAll('.record-kml-export').length,d.right,d.left,document.documentElement.scrollWidth,innerWidth,location.search];})()");
+  assert.match(review[0],/2320828,944/);
+  assert.match(review[0],/Официальная граница не подтверждена/);
+  assert.equal(review[1],4);
+  assert.equal(review[2],0);
+  assert.ok(review[4]>=0&&review[3]<=review[6]+1&&review[5]<=review[6]+1,JSON.stringify(review.slice(3)));
+  assert.match(review[7],/gvrReview=43472/);
+  await evaluate("document.querySelector('[aria-label=\"К списку сверки\"]').click()");
+  await until(()=>evaluate("document.querySelector('.rv-list [role=status]')?.textContent==='Найдено 67'"),5000,"isolated 67-record Tatarstan catalog");
+  await evaluate("(()=>{const input=document.querySelector('.rv-list input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'44512');input.dispatchEvent(new Event('input',{bubbles:true}));})()");
+  await until(()=>evaluate("document.querySelectorAll('.rv-entry').length===1"),5000,"single historical reference");
+  await evaluate("document.querySelector('.rv-entry').click()");
+  await drawn(44512);
+  assert.match(await evaluate("document.querySelector('.rv-detail').textContent"),/22\.10\.2026.*44006/);
+  await evaluate("document.querySelector('[aria-label=\"Закрыть сверку\"]').click()");
+  await until(()=>evaluate("!document.querySelector('.gvr-recovery') && !document.querySelector('.leaflet-recovery-review-pane svg') && document.querySelector('.record-kml-export button')?.disabled"),7500,"clean exit and blocked source KML");
+  await send("Emulation.setDeviceMetricsOverride",{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await send("Page.navigate",{url:site+"/karta-gvr/?gvrReview=44271&sheet=2026-12-17"});
+  await drawn(44271);
+  assert.match(await evaluate("document.querySelector('.rv-detail').textContent"),/1297454 м/);
+  assert.equal(await evaluate("document.querySelectorAll('.rv-detail li').length"),4);
+  console.log("BROWSER RECOVERY VERIFIED: mobile, retained KML restrictions, RT 67, 43472, archive 44512 and deep link 44271");
 }catch(error){
   if(socket?.readyState===WebSocket.OPEN){
     const state=await evaluate("(function(){return {map:!!document.querySelector('.leaflet-map-pane'),historical:!!document.querySelector('.leaflet-historical-source-geometry-pane canvas'),card:document.querySelector('.record-card-head')?.textContent,hitCount:document.querySelectorAll('.hit-inspector-row').length,layer:document.querySelector('.explorer-load-state')?.textContent,legend:document.querySelector('.explorer-map-legend')?.textContent};})()").catch(()=>null);

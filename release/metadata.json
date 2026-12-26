@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "releaseId": "77f6b768abf01da3",
+  "releaseId": "0a56161c0621b110",
   "gvrSourceDate": "2026-12-17",
   "gvrSourceSha256": "e122ff9cd9a080a33272984c991d8ef7dfc0b4041eef75054a3ef53846e2e633",
   "torgiSnapshotDate": "2026-10-01",
   "sourceRepository": "almazadagamov1-svg/water-area-check",
-  "sourceCommit": "573fe968a9f96fabe53a71953f072b43bdcf8ea2",
-  "archiveSha256": "dd217711af054079dae4d7d8818a973a25d50aa0409b1abbd4995f7bb8f39d39",
-  "archiveBytes": 30779827,
-  "parts": 59,
+  "sourceCommit": "13413ace873297600be35fad75fcba3c01be9ef9",
+  "archiveSha256": "52f0161b98e4288102c7773518cb0517397f7b58a94555f0f477d5d727707d60",
+  "archiveBytes": 30973695,
+  "parts": 60,
   "gvrCounts": {
     "sourceRecords": 51799,
     "records": 51798,
@@ -66,5 +66,35 @@
     "locatorSuppressed": 3489,
     "literalOnly": 106,
     "cardsCompleted": 198
+  },
+  "coordinateReview": {
+    "sourceDate": "2026-12-17",
+    "sourceSha256": "e122ff9cd9a080a33272984c991d8ef7dfc0b4041eef75054a3ef53846e2e633",
+    "records": 920,
+    "counts": {
+      "pairs": 228,
+      "degrees": 4,
+      "msk": 91,
+      "history": 597
+    },
+    "regions": 73,
+    "files": [
+      {
+        "url": "/data/recovery/review-d2b60c8da57d6a84.json",
+        "sha256": "d2b60c8da57d6a843ba72f13074a80febc10191a725cc1d392dbc65557d5d436",
+        "count": 344
+      },
+      {
+        "url": "/data/recovery/review-d99ee71e620c17db.json",
+        "sha256": "d99ee71e620c17dbd2215af0c6cdf5b6451a9f9fa6ba6602b4b8baa675dc52bf",
+        "count": 461
+      },
+      {
+        "url": "/data/recovery/review-c7f37c72a713590b.json",
+        "sha256": "c7f37c72a713590b580b9f4c061244cb61d98e5ff2178ea9f068e316c29a9c92",
+        "count": 115
+      }
+    ],
+    "spatialClaim": false
   }
 }

@@ -273,6 +273,23 @@ jobs:
                       ref=search[key]
                       body=get(ref['file'].lstrip('/'))
                       assert len(body)==ref['bytes'] and hashlib.sha256(body).hexdigest()==ref['sha256']
+                  review=json.loads(Path('release/metadata.json').read_text()).get('coordinateReview')
+                  if review and review['sourceSha256']==snapshot['release']['gvrSourceSha256']:
+                      seen=set()
+                      for ref in review['files']:
+                          path=ref['url'].lstrip('/')
+                          assert path.startswith('data/recovery/') and '..' not in path
+                          body=get(path)
+                          assert hashlib.sha256(body).hexdigest()==ref['sha256']
+                          assert body==(site/path).read_bytes()
+                          data=json.loads(body)
+                          assert data['sourceSha256']==review['sourceSha256'] and data['spatialClaim'] is False
+                          assert len(data['items'])==ref['count']
+                          for row in data['items']:
+                              assert row['id'] not in seen
+                              seen.add(row['id'])
+                      assert len(seen)==review['records']
+                      print('LIVE REVIEW VERIFIED',len(seen),len(review['files']))
                   print('LIVE VERIFIED', snapshot['release'],snapshot['counts'])
                   break
               except Exception as e:
