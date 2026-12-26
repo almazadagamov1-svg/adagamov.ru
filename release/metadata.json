@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "releaseId": "c954fef31938d77f",
+  "releaseId": "77f6b768abf01da3",
   "gvrSourceDate": "2026-12-17",
   "gvrSourceSha256": "e122ff9cd9a080a33272984c991d8ef7dfc0b4041eef75054a3ef53846e2e633",
   "torgiSnapshotDate": "2026-10-01",
   "sourceRepository": "almazadagamov1-svg/water-area-check",
-  "sourceCommit": "9fb0ce07800567add68a393be2b586e110fbf9b7",
-  "archiveSha256": "e4f0bbdd50bea7cbbbd6a2a23f398d708c7c5572cdcb28a12b8f37d4122d257c",
-  "archiveBytes": 30563403,
+  "sourceCommit": "573fe968a9f96fabe53a71953f072b43bdcf8ea2",
+  "archiveSha256": "dd217711af054079dae4d7d8818a973a25d50aa0409b1abbd4995f7bb8f39d39",
+  "archiveBytes": 30779827,
   "parts": 59,
   "gvrCounts": {
     "sourceRecords": 51799,
@@ -57,5 +57,14 @@
     "recordsCarried": 142,
     "previous": 145
   },
-  "reviewedInferenceSha256": "c3c89bbc65e1e1880be6b1c32a426e40b258e7a770fc0bc55966aa44573134e8"
+  "reviewedInferenceSha256": "c3c89bbc65e1e1880be6b1c32a426e40b258e7a770fc0bc55966aa44573134e8",
+  "displayReview": {
+    "sourcePairCount": 878,
+    "additionalSignals": 299,
+    "disabledEdgesAndKml": 1177,
+    "unlocated": 3595,
+    "locatorSuppressed": 3489,
+    "literalOnly": 106,
+    "cardsCompleted": 198
+  }
 }

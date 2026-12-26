@@ -79,19 +79,19 @@ try{
   for(let attempt=0;attempt<5;attempt++){
     await click(x+(attempt===1?4:attempt===2?-4:0),y+(attempt===3?4:attempt===4?-4:0));
     await sleep(500);
-    const found=await evaluate("(function(){const card=document.querySelector('.explorer-record-card');if(card?.querySelector('.record-holder')?.textContent.includes('Водоканал'))return true;const row=Array.from(document.querySelectorAll('.hit-inspector-row .hit-open')).find(b=>b.textContent.includes('11010000121412100000010')&&b.textContent.includes('Координаты из источника'));if(row){row.click();return true;}return false;})()");
+    const found=await evaluate("(function(){const card=document.querySelector('.explorer-record-card');if(card?.querySelector('.record-holder')?.textContent.includes('Водоканал'))return true;const row=Array.from(document.querySelectorAll('.hit-inspector-row .hit-open')).find(b=>b.textContent.includes('11010000121412100000010')&&b.textContent.includes('Архивные точки'));if(row){row.click();return true;}return false;})()");
     if(found)break;
     await sleep(700);
   }
   await until(()=>evaluate("document.querySelector('.explorer-record-card.pass .record-holder')?.textContent.includes('Водоканал')"),15000,"historical source standard record card");
   const result=await evaluate("(function(){const c=document.querySelector('.explorer-record-card');const details=c.querySelector('.record-technical-details');return {text:c.innerText,technical:details.textContent,kmlDisabled:c.querySelector('.record-kml-export button').disabled};})()");
-  assert.doesNotMatch(result.text,/22\.10\.2026|предыдущей выписки|сверка с ГВР/iu);
+  assert.match(result.text,/22\.10\.2026/);
   assert.match(result.technical,/22\.10\.2026/);
   assert.match(result.technical,/gvr-a-63ce6b670b9f3f21faab233e/);
   assert.match(result.text,/Водоканал/);
-  assert.match(result.text,/Координаты из ГВР/iu);
+  assert.match(result.text,/Архивная выписка/iu);
   assert.match(result.text,/115 исходных точек/);
-  assert.match(result.text,/Срок до\s+30\.11\.2033/);
+  assert.match(result.text,/Срок в архивной выписке до\s+30\.11\.2033/);
   assert.equal(result.kmlDisabled, false);
   const position = await evaluate(`(() => {
     const button = document.querySelector(".explorer-record-card .record-kml-export button");
@@ -124,6 +124,45 @@ try{
   assert.ok(content.includes(`<SimpleData name="record_id">${recordId}</SimpleData>`));
   assert.ok(file.endsWith(recordId + ".kml"));
   console.log("BROWSER VERIFIED: downloaded all 115 original points in source order");
+  await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await send("Page.navigate",{url:site+"/karta-gvr/?check=filters"});
+  await until(()=>evaluate("location.search.includes('check=filters') && document.querySelectorAll('.explorer-select-grid select')[0]?.options.length>=90"),45000,"mobile region list");
+  const select = async (index,value) => {
+    await evaluate("(()=>{const s=document.querySelectorAll('.explorer-select-grid select')["+index+"];s.value="+JSON.stringify(value)+";s.dispatchEvent(new Event('change',{bubbles:true}));return s.value;})()");
+    await sleep(250);
+  };
+  await select(0,"Республика Татарстан");
+  await select(1,"point");
+  await evaluate("document.querySelector('.explorer-status-filters button[aria-pressed=true]').click()");
+  await sleep(300);
+  await evaluate("Array.from(document.querySelectorAll('.explorer-search-modes button')).find(b=>b.textContent.trim()==='Реестр ГВР').click()");
+  await sleep(300);
+  const search = async () => {
+    await evaluate("(()=>{const input=document.querySelector('.explorer-search-box input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'gvr');input.dispatchEvent(new Event('input',{bubbles:true}));})()");
+    await sleep(900);
+  };
+  await search();
+  await until(()=>evaluate("document.querySelector('.explorer-search-total')?.textContent.includes('Найдено 0')"),25000,"hints excluded from point results");
+  await select(1,"all");
+  await until(()=>evaluate("document.querySelector('.explorer-search-total')?.textContent.includes('Найдено 42')"),25000,"42 regional entries across all types");
+  await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Каталог без геометрии')).click()");
+  await until(()=>evaluate("document.querySelectorAll('.anchor-catalog-row').length===42"),20000,"open the complete 42-record catalog");
+  console.log("BROWSER VERIFIED: mobile, 0 false points, 42 registry matches and 42 catalog rows");
+  // The four source pairs became only three retained points. Do not reconnect or export.
+  await evaluate("document.querySelector('.anchor-catalog-close').click()");
+  await sleep(350);
+  await evaluate("document.querySelector('.explorer-control-restore')?.click()");
+  await sleep(300);
+  await evaluate("document.querySelector('.explorer-status-filters button').click()");
+  await sleep(350);
+  await evaluate("(()=>{const input=document.querySelector('.explorer-search-box input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'gvr-a-c52184a88a0799b04e163a28');input.dispatchEvent(new Event('input',{bubbles:true}));})()");
+  await until(()=>evaluate("document.querySelector('.explorer-search-results [role=option]')?.textContent.includes('НА СВЕРКЕ')"),25000,"review required in search results");
+  await evaluate("document.querySelector('.explorer-search-results [role=option]').click()");
+  await until(()=>evaluate("document.querySelector('.explorer-record-card .record-technical-details')?.textContent.includes('43472')"),20000,"reviewed card hydration");
+  const held=await evaluate("(()=>{const c=document.querySelector('.explorer-record-card');return {reason:c.querySelector('.record-warning')?.textContent,kml:c.querySelector('.record-kml-export button').disabled};})()");
+  assert.match(held.reason,/пар координат — 4.*точек — 3/);
+  assert.equal(held.kml,true);
+  console.log("BROWSER VERIFIED: missing fourth point explained and unsafe KML disabled");
 }catch(error){
   if(socket?.readyState===WebSocket.OPEN){
     const state=await evaluate("(function(){return {map:!!document.querySelector('.leaflet-map-pane'),historical:!!document.querySelector('.leaflet-historical-source-geometry-pane canvas'),card:document.querySelector('.record-card-head')?.textContent,hitCount:document.querySelectorAll('.hit-inspector-row').length,layer:document.querySelector('.explorer-load-state')?.textContent,legend:document.querySelector('.explorer-map-legend')?.textContent};})()").catch(()=>null);
